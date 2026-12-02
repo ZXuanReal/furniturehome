@@ -1,0 +1,1815 @@
+openapi: 3.0.3
+info:
+  title: FurniHome E-Commerce API
+  version: 1.0.0
+  description: >
+    Single Source of Truth API Contract for FurniHome Furniture E-Commerce Platform
+    (Customer Storefront, Staff Operations Dashboard, Admin Management Dashboard).
+servers:
+  - url: http://localhost:5000/api/v1
+    description: Local Development Server
+
+tags:
+  - name: Auth
+  - name: Catalog
+  - name: Products
+  - name: Cart
+  - name: Wishlist
+  - name: Orders
+  - name: Payments
+  - name: Coupons
+  - name: Reviews
+  - name: Users & Addresses
+  - name: Support & AfterSales
+  - name: Staff
+  - name: Admin
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    RoleName:
+      type: string
+      enum: [CUSTOMER, STAFF, ADMIN]
+
+    UserStatus:
+      type: string
+      enum: [ACTIVE, LOCKED]
+
+    ProductStatus:
+      type: string
+      enum: [ACTIVE, INACTIVE, OUT_OF_STOCK]
+
+    OrderStatus:
+      type: string
+      enum: [PENDING, CONFIRMED, PROCESSING, SHIPPING, COMPLETED, CANCELLED]
+
+    PaymentMethod:
+      type: string
+      enum: [COD, MOCK_ONLINE]
+
+    PaymentStatus:
+      type: string
+      enum: [UNPAID, PENDING, PAID, FAILED, REFUNDED]
+
+    InventoryTxType:
+      type: string
+      enum: [IMPORT, EXPORT, ADJUSTMENT, RETURN]
+
+    ReviewStatus:
+      type: string
+      enum: [VISIBLE, HIDDEN]
+
+    TicketStatus:
+      type: string
+      enum: [OPEN, IN_PROGRESS, RESOLVED, CLOSED]
+
+    TicketCategory:
+      type: string
+      enum: [PRODUCT, ORDER, PAYMENT, RETURN, WARRANTY]
+
+    ReturnStatus:
+      type: string
+      enum: [PENDING, REVIEWING, APPROVED, REJECTED, COMPLETED]
+
+    WarrantyStatus:
+      type: string
+      enum: [PENDING, IN_PROGRESS, RESOLVED, REJECTED]
+
+    InventoryRequestStatus:
+      type: string
+      enum: [PENDING, APPROVED, REJECTED]
+
+    DiscountType:
+      type: string
+      enum: [PERCENTAGE, FIXED_AMOUNT]
+
+    ApiErrorDetail:
+      type: object
+      properties:
+        field:
+          type: string
+        message:
+          type: string
+
+    ErrorResponse:
+      type: object
+      required: [success, error]
+      properties:
+        success:
+          type: boolean
+          enum: [false]
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              example: VALIDATION_ERROR
+            message:
+              type: string
+            details:
+              type: array
+              items:
+                $ref: '#/components/schemas/ApiErrorDetail'
+
+    PaginationMeta:
+      type: object
+      properties:
+        page:
+          type: integer
+        limit:
+          type: integer
+        total:
+          type: integer
+        totalPages:
+          type: integer
+
+    UserDTO:
+      type: object
+      required: [id, fullName, email, role, status]
+      properties:
+        id:
+          type: string
+        fullName:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+          nullable: true
+        avatar:
+          type: string
+          nullable: true
+        role:
+          $ref: '#/components/schemas/RoleName'
+        status:
+          $ref: '#/components/schemas/UserStatus'
+        createdAt:
+          type: string
+          format: date-time
+
+    AuthTokensResponse:
+      type: object
+      required: [accessToken, user]
+      properties:
+        accessToken:
+          type: string
+        user:
+          $ref: '#/components/schemas/UserDTO'
+
+    AddressDTO:
+      type: object
+      required: [id, recipientName, phone, province, district, ward, streetAddress, isDefault]
+      properties:
+        id:
+          type: string
+        recipientName:
+          type: string
+        phone:
+          type: string
+        province:
+          type: string
+        district:
+          type: string
+        ward:
+          type: string
+        streetAddress:
+          type: string
+        isDefault:
+          type: boolean
+
+    CategoryDTO:
+      type: object
+      required: [id, name, slug, isActive]
+      properties:
+        id:
+          type: string
+        parentId:
+          type: string
+          nullable: true
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+          nullable: true
+        image:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+        children:
+          type: array
+          items:
+            $ref: '#/components/schemas/CategoryDTO'
+
+    BrandDTO:
+      type: object
+      required: [id, name, slug, isActive]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        slug:
+          type: string
+        logo:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        isActive:
+          type: boolean
+
+    StyleDTO:
+      type: object
+      required: [id, name, slug]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+          nullable: true
+        image:
+          type: string
+          nullable: true
+
+    ProductImageDTO:
+      type: object
+      required: [id, imageUrl, isPrimary, sortOrder]
+      properties:
+        id:
+          type: string
+        variantId:
+          type: string
+          nullable: true
+        imageUrl:
+          type: string
+        isPrimary:
+          type: boolean
+        sortOrder:
+          type: integer
+
+    ProductVariantDTO:
+      type: object
+      required: [id, sku, price, stockQuantity, minStockLevel, isActive]
+      properties:
+        id:
+          type: string
+        productId:
+          type: string
+        sku:
+          type: string
+        color:
+          type: string
+          nullable: true
+        colorHex:
+          type: string
+          nullable: true
+        material:
+          type: string
+          nullable: true
+        widthCm:
+          type: number
+          nullable: true
+        heightCm:
+          type: number
+          nullable: true
+        depthCm:
+          type: number
+          nullable: true
+        price:
+          type: number
+        originalPrice:
+          type: number
+          nullable: true
+        stockQuantity:
+          type: integer
+        minStockLevel:
+          type: integer
+        isActive:
+          type: boolean
+
+    ProductDTO:
+      type: object
+      required: [id, name, slug, status, isFeatured, warrantyMonths]
+      properties:
+        id:
+          type: string
+        categoryId:
+          type: string
+        brandId:
+          type: string
+          nullable: true
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+          nullable: true
+        specifications:
+          type: object
+          additionalProperties: true
+          nullable: true
+        warrantyMonths:
+          type: integer
+        status:
+          $ref: '#/components/schemas/ProductStatus'
+        isFeatured:
+          type: boolean
+        category:
+          $ref: '#/components/schemas/CategoryDTO'
+        brand:
+          $ref: '#/components/schemas/BrandDTO'
+          nullable: true
+        styles:
+          type: array
+          items:
+            $ref: '#/components/schemas/StyleDTO'
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductVariantDTO'
+        images:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductImageDTO'
+        avgRating:
+          type: number
+        reviewCount:
+          type: integer
+        minPrice:
+          type: number
+        maxOriginalPrice:
+          type: number
+          nullable: true
+        totalStock:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+
+    CartItemDTO:
+      type: object
+      required: [id, variantId, quantity, unitPrice, lineTotal]
+      properties:
+        id:
+          type: string
+        variantId:
+          type: string
+        quantity:
+          type: integer
+        unitPrice:
+          type: number
+        lineTotal:
+          type: number
+        productName:
+          type: string
+        productSlug:
+          type: string
+        imageUrl:
+          type: string
+          nullable: true
+        variant:
+          $ref: '#/components/schemas/ProductVariantDTO'
+
+    CartDTO:
+      type: object
+      required: [id, items, subtotal, totalQuantity]
+      properties:
+        id:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartItemDTO'
+        subtotal:
+          type: number
+        totalQuantity:
+          type: integer
+
+    OrderItemDTO:
+      type: object
+      required: [id, productName, unitPrice, quantity, subtotal]
+      properties:
+        id:
+          type: string
+        variantId:
+          type: string
+          nullable: true
+        productName:
+          type: string
+        sku:
+          type: string
+          nullable: true
+        variantDescription:
+          type: string
+          nullable: true
+        imageUrl:
+          type: string
+          nullable: true
+        unitPrice:
+          type: number
+        quantity:
+          type: integer
+        subtotal:
+          type: number
+
+    OrderStatusHistoryDTO:
+      type: object
+      required: [id, newStatus, createdAt]
+      properties:
+        id:
+          type: string
+        oldStatus:
+          $ref: '#/components/schemas/OrderStatus'
+          nullable: true
+        newStatus:
+          $ref: '#/components/schemas/OrderStatus'
+        note:
+          type: string
+          nullable: true
+        changedByName:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    PaymentDTO:
+      type: object
+      required: [id, paymentMethod, amount, status]
+      properties:
+        id:
+          type: string
+        paymentMethod:
+          $ref: '#/components/schemas/PaymentMethod'
+        transactionCode:
+          type: string
+          nullable: true
+        amount:
+          type: number
+        status:
+          $ref: '#/components/schemas/PaymentStatus'
+        paidAt:
+          type: string
+          format: date-time
+          nullable: true
+
+    OrderDTO:
+      type: object
+      required: [id, orderCode, subtotal, discountAmount, shippingFee, totalAmount, paymentMethod, paymentStatus, orderStatus, shippingRecipient, shippingPhone, shippingAddress, createdAt]
+      properties:
+        id:
+          type: string
+        orderCode:
+          type: string
+        subtotal:
+          type: number
+        discountAmount:
+          type: number
+        shippingFee:
+          type: number
+        totalAmount:
+          type: number
+        paymentMethod:
+          $ref: '#/components/schemas/PaymentMethod'
+        paymentStatus:
+          $ref: '#/components/schemas/PaymentStatus'
+        orderStatus:
+          $ref: '#/components/schemas/OrderStatus'
+        shippingRecipient:
+          type: string
+        shippingPhone:
+          type: string
+        shippingAddress:
+          type: string
+        note:
+          type: string
+          nullable: true
+        internalNote:
+          type: string
+          nullable: true
+        customer:
+          $ref: '#/components/schemas/UserDTO'
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItemDTO'
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentDTO'
+        statusHistory:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderStatusHistoryDTO'
+        createdAt:
+          type: string
+          format: date-time
+
+    CouponDTO:
+      type: object
+      required: [id, code, discountType, discountValue, minOrderAmount, usedCount, startAt, endAt, isActive]
+      properties:
+        id:
+          type: string
+        code:
+          type: string
+        discountType:
+          $ref: '#/components/schemas/DiscountType'
+        discountValue:
+          type: number
+        minOrderAmount:
+          type: number
+        maxDiscount:
+          type: number
+          nullable: true
+        usageLimit:
+          type: integer
+          nullable: true
+        usedCount:
+          type: integer
+        startAt:
+          type: string
+          format: date-time
+        endAt:
+          type: string
+          format: date-time
+        isActive:
+          type: boolean
+
+    ReviewDTO:
+      type: object
+      required: [id, userId, productId, rating, status, createdAt]
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        userName:
+          type: string
+        productId:
+          type: string
+        productName:
+          type: string
+        orderItemId:
+          type: string
+          nullable: true
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+          nullable: true
+        imageUrl:
+          type: string
+          nullable: true
+        status:
+          $ref: '#/components/schemas/ReviewStatus'
+        createdAt:
+          type: string
+          format: date-time
+
+    SupportTicketDTO:
+      type: object
+      required: [id, subject, message, category, status, createdAt]
+      properties:
+        id:
+          type: string
+        customerId:
+          type: string
+        customerName:
+          type: string
+        assignedStaffId:
+          type: string
+          nullable: true
+        assignedStaffName:
+          type: string
+          nullable: true
+        orderId:
+          type: string
+          nullable: true
+        orderCode:
+          type: string
+          nullable: true
+        category:
+          $ref: '#/components/schemas/TicketCategory'
+        subject:
+          type: string
+        message:
+          type: string
+        staffReply:
+          type: string
+          nullable: true
+        status:
+          $ref: '#/components/schemas/TicketStatus'
+        createdAt:
+          type: string
+          format: date-time
+
+    ReturnRequestDTO:
+      type: object
+      required: [id, orderId, customerId, reason, status, createdAt]
+      properties:
+        id:
+          type: string
+        orderId:
+          type: string
+        orderCode:
+          type: string
+        customerId:
+          type: string
+        customerName:
+          type: string
+        reason:
+          type: string
+        evidenceImage:
+          type: string
+          nullable: true
+        status:
+          $ref: '#/components/schemas/ReturnStatus'
+        resolutionNote:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    WarrantyRequestDTO:
+      type: object
+      required: [id, orderItemId, reason, status, createdAt]
+      properties:
+        id:
+          type: string
+        orderItemId:
+          type: string
+        productName:
+          type: string
+        customerName:
+          type: string
+        reason:
+          type: string
+        status:
+          $ref: '#/components/schemas/WarrantyStatus'
+        resolutionNote:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    InventoryTransactionDTO:
+      type: object
+      required: [id, variantId, transactionType, quantity, stockBefore, stockAfter, createdAt]
+      properties:
+        id:
+          type: string
+        variantId:
+          type: string
+        sku:
+          type: string
+        productName:
+          type: string
+        performedBy:
+          type: string
+        transactionType:
+          $ref: '#/components/schemas/InventoryTxType'
+        quantity:
+          type: integer
+        stockBefore:
+          type: integer
+        stockAfter:
+          type: integer
+        reason:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    InventoryRequestDTO:
+      type: object
+      required: [id, variantId, requestedQty, status, createdAt]
+      properties:
+        id:
+          type: string
+        variantId:
+          type: string
+        sku:
+          type: string
+        productName:
+          type: string
+        requestedByName:
+          type: string
+        requestedQty:
+          type: integer
+        reason:
+          type: string
+          nullable: true
+        status:
+          $ref: '#/components/schemas/InventoryRequestStatus'
+        adminNote:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    StoreSettingsDTO:
+      type: object
+      properties:
+        storeName:
+          type: string
+        tagline:
+          type: string
+        contactEmail:
+          type: string
+        contactPhone:
+          type: string
+        storeAddress:
+          type: string
+        heroTitle:
+          type: string
+        heroSubtitle:
+          type: string
+        heroImageUrl:
+          type: string
+        shippingPolicy:
+          type: string
+        returnPolicy:
+          type: string
+        warrantyPolicy:
+          type: string
+
+    ActivityLogDTO:
+      type: object
+      required: [id, action, entityType, createdAt]
+      properties:
+        id:
+          type: string
+        userId:
+          type: string
+        userName:
+          type: string
+        action:
+          type: string
+        entityType:
+          type: string
+        entityId:
+          type: string
+          nullable: true
+        oldData:
+          type: object
+          nullable: true
+        newData:
+          type: object
+          nullable: true
+        ipAddress:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+paths:
+  /health:
+    get:
+      tags: [Catalog]
+      summary: Health check
+      responses:
+        '200':
+          description: OK
+
+  /auth/register:
+    post:
+      tags: [Auth]
+      summary: Register customer account
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [fullName, email, password]
+              properties:
+                fullName: { type: string }
+                email: { type: string, format: email }
+                password: { type: string, minLength: 6 }
+                phone: { type: string }
+      responses:
+        '201':
+          description: Registered
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: '#/components/schemas/AuthTokensResponse' }
+        '409':
+          description: Email exists
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+
+  /auth/login:
+    post:
+      tags: [Auth]
+      summary: Login with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email }
+                password: { type: string }
+      responses:
+        '200':
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success: { type: boolean }
+                  data: { $ref: '#/components/schemas/AuthTokensResponse' }
+        '401':
+          description: Invalid credentials
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Logout and clear refresh token cookie
+      responses:
+        '200':
+          description: Logged out
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Refresh access token via HttpOnly cookie
+      responses:
+        '200':
+          description: New access token
+        '401':
+          description: Invalid or expired refresh token
+
+  /auth/me:
+    get:
+      tags: [Auth]
+      security: [{ bearerAuth: [] }]
+      summary: Get current authenticated user
+      responses:
+        '200':
+          description: Current user profile
+        '401':
+          description: Unauthorized
+
+  /auth/forgot-password:
+    post:
+      tags: [Auth]
+      summary: Request password reset token (demo flow)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              properties:
+                email: { type: string, format: email }
+      responses:
+        '200':
+          description: Reset instructions generated
+
+  /auth/reset-password:
+    post:
+      tags: [Auth]
+      summary: Reset password with token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, newPassword]
+              properties:
+                token: { type: string }
+                newPassword: { type: string, minLength: 6 }
+      responses:
+        '200':
+          description: Password reset
+
+  /settings:
+    get:
+      tags: [Catalog]
+      summary: Get public store settings and hero banner configuration
+      responses:
+        '200':
+          description: Store settings
+
+  /categories:
+    get:
+      tags: [Catalog]
+      summary: List product categories (tree & flat)
+      responses:
+        '200':
+          description: Categories list
+
+  /brands:
+    get:
+      tags: [Catalog]
+      summary: List furniture brands
+      responses:
+        '200':
+          description: Brands list
+
+  /styles:
+    get:
+      tags: [Catalog]
+      summary: List interior design styles
+      responses:
+        '200':
+          description: Styles list
+
+  /products:
+    get:
+      tags: [Products]
+      summary: Search & filter furniture products
+      parameters:
+        - { in: query, name: search, schema: { type: string } }
+        - { in: query, name: category, schema: { type: string } }
+        - { in: query, name: brandId, schema: { type: string } }
+        - { in: query, name: style, schema: { type: string } }
+        - { in: query, name: material, schema: { type: string } }
+        - { in: query, name: color, schema: { type: string } }
+        - { in: query, name: minPrice, schema: { type: number } }
+        - { in: query, name: maxPrice, schema: { type: number } }
+        - { in: query, name: maxWidth, schema: { type: number } }
+        - { in: query, name: maxDepth, schema: { type: number } }
+        - { in: query, name: maxHeight, schema: { type: number } }
+        - { in: query, name: featured, schema: { type: boolean } }
+        - { in: query, name: sort, schema: { type: string, enum: [newest, price_asc, price_desc, best_seller] } }
+        - { in: query, name: page, schema: { type: integer, default: 1 } }
+        - { in: query, name: limit, schema: { type: integer, default: 12 } }
+      responses:
+        '200':
+          description: Paginated product list
+
+  /products/filters:
+    get:
+      tags: [Products]
+      summary: Get distinct filter metadata (materials, colors, dimension bounds, price bounds)
+      responses:
+        '200':
+          description: Filter metadata
+
+  /products/compare:
+    get:
+      tags: [Products]
+      summary: Compare up to 3 products by IDs
+      parameters:
+        - { in: query, name: ids, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Comparison products payload
+
+  /products/{slugOrId}:
+    get:
+      tags: [Products]
+      summary: Get full product details, variants, images, styles, and coordinated products
+      parameters:
+        - { in: path, name: slugOrId, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Product detail
+        '404':
+          description: Not found
+
+  /products/{id}/variants:
+    get:
+      tags: [Products]
+      summary: Get variants of a product
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Variants list
+
+  /products/{id}/reviews:
+    get:
+      tags: [Reviews]
+      summary: Get visible reviews and rating distribution for a product
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Reviews list
+
+  /cart:
+    get:
+      tags: [Cart]
+      security: [{ bearerAuth: [] }]
+      summary: Get current customer shopping cart
+      responses:
+        '200':
+          description: Active cart
+    delete:
+      tags: [Cart]
+      security: [{ bearerAuth: [] }]
+      summary: Clear active cart
+      responses:
+        '200':
+          description: Cart cleared
+
+  /cart/items:
+    post:
+      tags: [Cart]
+      security: [{ bearerAuth: [] }]
+      summary: Add product variant to cart
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [variantId, quantity]
+              properties:
+                variantId: { type: string }
+                quantity: { type: integer, minimum: 1 }
+      responses:
+        '200':
+          description: Updated cart
+        '400':
+          description: Insufficient stock
+
+  /cart/items/{id}:
+    patch:
+      tags: [Cart]
+      security: [{ bearerAuth: [] }]
+      summary: Update cart item quantity
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [quantity]
+              properties:
+                quantity: { type: integer, minimum: 1 }
+      responses:
+        '200':
+          description: Updated cart
+    delete:
+      tags: [Cart]
+      security: [{ bearerAuth: [] }]
+      summary: Remove item from cart
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Updated cart
+
+  /wishlist:
+    get:
+      tags: [Wishlist]
+      security: [{ bearerAuth: [] }]
+      summary: Get customer wishlist
+      responses:
+        '200':
+          description: Wishlist items
+    post:
+      tags: [Wishlist]
+      security: [{ bearerAuth: [] }]
+      summary: Add product to wishlist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [productId]
+              properties:
+                productId: { type: string }
+      responses:
+        '200':
+          description: Updated wishlist
+
+  /wishlist/{productId}:
+    delete:
+      tags: [Wishlist]
+      security: [{ bearerAuth: [] }]
+      summary: Remove product from wishlist
+      parameters:
+        - { in: path, name: productId, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Updated wishlist
+
+  /coupons/validate:
+    post:
+      tags: [Coupons]
+      security: [{ bearerAuth: [] }]
+      summary: Validate coupon code against order subtotal
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code, subtotal]
+              properties:
+                code: { type: string }
+                subtotal: { type: number }
+      responses:
+        '200':
+          description: Coupon valid with discountAmount
+
+  /orders:
+    post:
+      tags: [Orders]
+      security: [{ bearerAuth: [] }]
+      summary: Place order from cart (atomic transaction with stock decrement)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [shippingRecipient, shippingPhone, shippingAddress, paymentMethod]
+              properties:
+                addressId: { type: string, nullable: true }
+                shippingRecipient: { type: string }
+                shippingPhone: { type: string }
+                shippingAddress: { type: string }
+                paymentMethod: { $ref: '#/components/schemas/PaymentMethod' }
+                couponCode: { type: string, nullable: true }
+                shippingFee: { type: number, default: 0 }
+                note: { type: string, nullable: true }
+      responses:
+        '201':
+          description: Order created
+    get:
+      tags: [Orders]
+      security: [{ bearerAuth: [] }]
+      summary: List current customer orders
+      responses:
+        '200':
+          description: Orders list
+
+  /orders/{id}:
+    get:
+      tags: [Orders]
+      security: [{ bearerAuth: [] }]
+      summary: Get customer order detail with timeline
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Order detail
+
+  /orders/{id}/cancel:
+    post:
+      tags: [Orders]
+      security: [{ bearerAuth: [] }]
+      summary: Cancel pending/confirmed order and restore stock
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason: { type: string }
+      responses:
+        '200':
+          description: Order cancelled
+
+  /payments/mock-confirm:
+    post:
+      tags: [Payments]
+      security: [{ bearerAuth: [] }]
+      summary: Confirm simulated online payment for an order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [orderId]
+              properties:
+                orderId: { type: string }
+                simulateSuccess: { type: boolean, default: true }
+      responses:
+        '200':
+          description: Payment status updated
+
+  /reviews:
+    post:
+      tags: [Reviews]
+      security: [{ bearerAuth: [] }]
+      summary: Create product review for completed order item
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [productId, orderItemId, rating]
+              properties:
+                productId: { type: string }
+                orderItemId: { type: string }
+                rating: { type: integer, minimum: 1, maximum: 5 }
+                comment: { type: string }
+                imageUrl: { type: string }
+      responses:
+        '201':
+          description: Review submitted
+
+  /users/me:
+    get:
+      tags: [Users & Addresses]
+      security: [{ bearerAuth: [] }]
+      summary: Get profile
+      responses:
+        '200':
+          description: Profile
+    patch:
+      tags: [Users & Addresses]
+      security: [{ bearerAuth: [] }]
+      summary: Update profile & password
+      responses:
+        '200':
+          description: Updated profile
+
+  /addresses:
+    get:
+      tags: [Users & Addresses]
+      security: [{ bearerAuth: [] }]
+      summary: List saved shipping addresses
+      responses:
+        '200':
+          description: Addresses list
+    post:
+      tags: [Users & Addresses]
+      security: [{ bearerAuth: [] }]
+      summary: Create address
+      responses:
+        '201':
+          description: Created address
+
+  /addresses/{id}:
+    patch:
+      tags: [Users & Addresses]
+      security: [{ bearerAuth: [] }]
+      summary: Update address
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Updated
+    delete:
+      tags: [Users & Addresses]
+      security: [{ bearerAuth: [] }]
+      summary: Delete address
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200':
+          description: Deleted
+
+  /support-tickets:
+    get:
+      tags: [Support & AfterSales]
+      security: [{ bearerAuth: [] }]
+      summary: List customer support tickets
+      responses:
+        '200':
+          description: Tickets list
+    post:
+      tags: [Support & AfterSales]
+      security: [{ bearerAuth: [] }]
+      summary: Create support ticket
+      responses:
+        '201':
+          description: Ticket created
+
+  /returns:
+    get:
+      tags: [Support & AfterSales]
+      security: [{ bearerAuth: [] }]
+      summary: List customer return requests
+      responses:
+        '200':
+          description: Return requests
+    post:
+      tags: [Support & AfterSales]
+      security: [{ bearerAuth: [] }]
+      summary: Submit return request
+      responses:
+        '201':
+          description: Created
+
+  /warranties:
+    get:
+      tags: [Support & AfterSales]
+      security: [{ bearerAuth: [] }]
+      summary: List customer warranty requests
+      responses:
+        '200':
+          description: Warranty requests
+    post:
+      tags: [Support & AfterSales]
+      security: [{ bearerAuth: [] }]
+      summary: Submit warranty request
+      responses:
+        '201':
+          description: Created
+
+  /uploads:
+    post:
+      tags: [Support & AfterSales]
+      security: [{ bearerAuth: [] }]
+      summary: Upload image file (multipart/form-data)
+      responses:
+        '200':
+          description: Uploaded image URL
+
+  # ================= STAFF ENDPOINTS =================
+  /staff/dashboard:
+    get:
+      tags: [Staff]
+      security: [{ bearerAuth: [] }]
+      summary: Staff work queue dashboard metrics
+      responses:
+        '200': { description: OK }
+
+  /staff/orders:
+    get:
+      tags: [Staff]
+      security: [{ bearerAuth: [] }]
+      summary: List orders for staff processing
+      responses:
+        '200': { description: OK }
+
+  /staff/orders/{id}:
+    get:
+      tags: [Staff]
+      security: [{ bearerAuth: [] }]
+      summary: Get order detail for staff
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /staff/orders/{id}/status:
+    patch:
+      tags: [Staff]
+      security: [{ bearerAuth: [] }]
+      summary: Update order status following valid workflow transitions
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /staff/orders/{id}/notes:
+    post:
+      tags: [Staff]
+      security: [{ bearerAuth: [] }]
+      summary: Add internal staff note to order
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /staff/inventory:
+    get:
+      tags: [Staff]
+      security: [{ bearerAuth: [] }]
+      summary: List variant inventory levels
+      responses:
+        '200': { description: OK }
+
+  /staff/inventory/low-stock:
+    get:
+      tags: [Staff]
+      security: [{ bearerAuth: [] }]
+      summary: List low-stock product variants
+      responses:
+        '200': { description: OK }
+
+  /staff/inventory-requests:
+    get:
+      tags: [Staff]
+      security: [{ bearerAuth: [] }]
+      summary: List restock requests
+      responses:
+        '200': { description: OK }
+    post:
+      tags: [Staff]
+      security: [{ bearerAuth: [] }]
+      summary: Create restock request for Admin review
+      responses:
+        '201': { description: Created }
+
+  /staff/support-tickets:
+    get:
+      tags: [Staff]
+      security: [{ bearerAuth: [] }]
+      summary: List all support tickets
+      responses:
+        '200': { description: OK }
+
+  /staff/support-tickets/{id}:
+    patch:
+      tags: [Staff]
+      security: [{ bearerAuth: [] }]
+      summary: Reply & update support ticket status
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /staff/returns:
+    get:
+      tags: [Staff]
+      security: [{ bearerAuth: [] }]
+      summary: List return requests for initial review
+      responses:
+        '200': { description: OK }
+
+  /staff/returns/{id}/review:
+    post:
+      tags: [Staff]
+      security: [{ bearerAuth: [] }]
+      summary: Mark return request as REVIEWING with initial inspection note
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  # ================= ADMIN ENDPOINTS =================
+  /admin/dashboard:
+    get:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Admin executive dashboard KPIs & charts
+      responses:
+        '200': { description: OK }
+
+  /admin/reports:
+    get:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Revenue, product, order, and customer analytics
+      responses:
+        '200': { description: OK }
+
+  /admin/products:
+    get:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: List all products including inactive/draft
+      responses:
+        '200': { description: OK }
+    post:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Create product with variants & images
+      responses:
+        '201': { description: Created }
+
+  /admin/products/{id}:
+    put:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Update product, variants, styles, and images
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+    delete:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Archive or delete product (soft-disables if ordered)
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /admin/categories:
+    get:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: List all categories
+      responses:
+        '200': { description: OK }
+    post:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Create category
+      responses:
+        '201': { description: Created }
+
+  /admin/categories/{id}:
+    put:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Update category
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+    delete:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Delete or disable category
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /admin/brands:
+    get:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: List brands
+      responses:
+        '200': { description: OK }
+    post:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Create brand
+      responses:
+        '201': { description: Created }
+
+  /admin/brands/{id}:
+    put:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Update brand
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+    delete:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Delete brand
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /admin/styles:
+    get:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: List styles
+      responses:
+        '200': { description: OK }
+    post:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Create style
+      responses:
+        '201': { description: Created }
+
+  /admin/styles/{id}:
+    put:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Update style
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+    delete:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Delete style
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /admin/orders:
+    get:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: List all orders with full filters
+      responses:
+        '200': { description: OK }
+
+  /admin/orders/{id}/status:
+    patch:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Update order status (admin oversight)
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /admin/inventory:
+    get:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: List variant stock & inventory transactions
+      responses:
+        '200': { description: OK }
+
+  /admin/inventory/transactions:
+    get:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: List inventory transactions ledger
+      responses:
+        '200': { description: OK }
+    post:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Perform stock import, export, or adjustment
+      responses:
+        '201': { description: Created }
+
+  /admin/inventory-requests/{id}:
+    patch:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Approve or reject staff restock request
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /admin/coupons:
+    get:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: List coupons
+      responses:
+        '200': { description: OK }
+    post:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Create coupon
+      responses:
+        '201': { description: Created }
+
+  /admin/coupons/{id}:
+    put:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Update coupon
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+    delete:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Delete coupon
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /admin/reviews:
+    get:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: List customer reviews for moderation
+      responses:
+        '200': { description: OK }
+
+  /admin/reviews/{id}/status:
+    patch:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Show or hide review
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /admin/returns:
+    get:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: List all return requests
+      responses:
+        '200': { description: OK }
+
+  /admin/returns/{id}:
+    patch:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Approve, reject, or complete return request
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /admin/warranties:
+    get:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: List all warranty requests
+      responses:
+        '200': { description: OK }
+
+  /admin/warranties/{id}:
+    patch:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Update warranty request status
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /admin/users:
+    get:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: List user accounts
+      responses:
+        '200': { description: OK }
+
+  /admin/users/{id}/status:
+    patch:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Lock or unlock user account
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /admin/employees:
+    get:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: List employees
+      responses:
+        '200': { description: OK }
+    post:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Create staff account & employee profile
+      responses:
+        '201': { description: Created }
+
+  /admin/employees/{id}:
+    put:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Update employee profile or status
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: string } }
+      responses:
+        '200': { description: OK }
+
+  /admin/settings:
+    get:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Get store settings
+      responses:
+        '200': { description: OK }
+    put:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Update store settings & banners
+      responses:
+        '200': { description: OK }
+
+  /admin/activity-logs:
+    get:
+      tags: [Admin]
+      security: [{ bearerAuth: [] }]
+      summary: Query system audit logs
+      responses:
+        '200': { description: OK }

@@ -1,0 +1,62 @@
+export const ROLES = {
+  CUSTOMER: 'CUSTOMER',
+  STAFF: 'STAFF',
+  ADMIN: 'ADMIN',
+} as const;
+
+export type RoleType = (typeof ROLES)[keyof typeof ROLES];
+
+export const ORDER_STATUS = {
+  PENDING: 'PENDING',
+  CONFIRMED: 'CONFIRMED',
+  PROCESSING: 'PROCESSING',
+  SHIPPING: 'SHIPPING',
+  COMPLETED: 'COMPLETED',
+  CANCELLED: 'CANCELLED',
+} as const;
+
+export type OrderStatusType = (typeof ORDER_STATUS)[keyof typeof ORDER_STATUS];
+
+export const ORDER_STATUS_TRANSITIONS: Record<OrderStatusType, OrderStatusType[]> = {
+  PENDING: ['CONFIRMED', 'CANCELLED'],
+  CONFIRMED: ['PROCESSING', 'CANCELLED'],
+  PROCESSING: ['SHIPPING', 'CANCELLED'],
+  SHIPPING: ['COMPLETED'],
+  COMPLETED: [],
+  CANCELLED: [],
+};
+
+export const PAYMENT_METHOD = {
+  COD: 'COD',
+  MOCK_ONLINE: 'MOCK_ONLINE',
+} as const;
+
+export const PAYMENT_STATUS = {
+  UNPAID: 'UNPAID',
+  PENDING: 'PENDING',
+  PAID: 'PAID',
+  FAILED: 'FAILED',
+  REFUNDED: 'REFUNDED',
+} as const;
+
+export const INVENTORY_TX_TYPE = {
+  IMPORT: 'IMPORT',
+  EXPORT: 'EXPORT',
+  ADJUSTMENT: 'ADJUSTMENT',
+  RETURN: 'RETURN',
+} as const;
+
+export const RETURN_STATUS = {
+  PENDING: 'PENDING',
+  REVIEWING: 'REVIEWING',
+  APPROVED: 'APPROVED',
+  REJECTED: 'REJECTED',
+  COMPLETED: 'COMPLETED',
+} as const;
+
+export const WARRANTY_STATUS = {
+  PENDING: 'PENDING',
+  IN_PROGRESS: 'IN_PROGRESS',
+  RESOLVED: 'RESOLVED',
+  REJECTED: 'REJECTED',
+} as const;

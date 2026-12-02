@@ -1,0 +1,582 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ==========================================
+// NHÓM 1: NGƯỜI DÙNG & PHÂN QUYỀN (4 bảng)
+// ==========================================
+
+model Role {
+  id          BigInt   @id @default(autoincrement())
+  name        String   @unique @db.VarChar(30) // CUSTOMER, STAFF, ADMIN
+  description String?  @db.VarChar(255)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  users User[]
+
+  @@map("roles")
+}
+
+model User {
+  id               BigInt    @id @default(autoincrement())
+  roleId           BigInt    @map("role_id")
+  fullName         String    @map("full_name") @db.VarChar(150)
+  email            String    @unique @db.VarChar(150)
+  passwordHash     String    @map("password_hash") @db.VarChar(255)
+  phone            String?   @db.VarChar(20)
+  avatar           String?   @db.Text
+  status           String    @default("ACTIVE") @db.VarChar(20) // ACTIVE, LOCKED
+  emailVerifiedAt  DateTime? @map("email_verified_at") @db.Timestamptz()
+  resetToken       String?   @map("reset_token") @db.VarChar(255)
+  resetTokenExpiry DateTime? @map("reset_token_expiry") @db.Timestamptz()
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
+
+  role                  Role                   @relation(fields: [roleId], references: [id])
+  employee              Employee?
+  addresses             Address[]
+  carts                 Cart[]
+  wishlists             Wishlist[]
+  orders                Order[]                @relation("CustomerOrders")
+  processedOrders       Order[]                @relation("StaffProcessedOrders")
+  orderStatusChanges    OrderStatusHistory[]
+  inventoryTransactions InventoryTransaction[]
+  inventoryRequests     InventoryRequest[]     @relation("StaffInventoryRequests")
+  reviewedInvRequests   InventoryRequest[]     @relation("AdminInventoryReviews")
+  couponUsages          CouponUsage[]
+  reviews               Review[]
+  createdTickets        SupportTicket[]        @relation("CustomerTickets")
+  assignedTickets       SupportTicket[]        @relation("StaffTickets")
+  returnRequests        ReturnRequest[]        @relation("CustomerReturns")
+  approvedReturns       ReturnRequest[]        @relation("AdminApprovedReturns")
+  handledWarranties     WarrantyRequest[]
+  activityLogs          ActivityLog[]
+
+  @@index([email])
+  @@index([roleId])
+  @@map("users")
+}
+
+model Employee {
+  id           BigInt    @id @default(autoincrement())
+  userId       BigInt    @unique @map("user_id")
+  employeeCode String    @unique @map("employee_code") @db.VarChar(30)
+  position     String?   @db.VarChar(100)
+  hireDate     DateTime? @map("hire_date") @db.Date
+  status       String    @default("ACTIVE") @db.VarChar(20)
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("employees")
+}
+
+model Address {
+  id            BigInt   @id @default(autoincrement())
+  userId        BigInt   @map("user_id")
+  recipientName String   @map("recipient_name") @db.VarChar(150)
+  phone         String   @db.VarChar(20)
+  province      String   @db.VarChar(100)
+  district      String   @db.VarChar(100)
+  ward          String   @db.VarChar(100)
+  streetAddress String   @map("street_address") @db.Text
+  isDefault     Boolean  @default(false) @map("is_default")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orders Order[]
+
+  @@index([userId])
+  @@map("addresses")
+}
+
+// ==========================================
+// NHÓM 2: SẢN PHẨM NỘI THẤT (7 bảng)
+// ==========================================
+
+model Category {
+  id          BigInt   @id @default(autoincrement())
+  parentId    BigInt?  @map("parent_id")
+  name        String   @db.VarChar(150)
+  slug        String   @unique @db.VarChar(180)
+  description String?  @db.Text
+  image       String?  @db.Text
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  parent   Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children Category[] @relation("CategoryTree")
+  products Product[]
+
+  @@index([slug])
+  @@index([parentId])
+  @@map("categories")
+}
+
+model Brand {
+  id          BigInt  @id @default(autoincrement())
+  name        String  @unique @db.VarChar(150)
+  slug        String  @unique @db.VarChar(180)
+  logo        String? @db.Text
+  description String? @db.Text
+  isActive    Boolean @default(true) @map("is_active")
+
+  products Product[]
+
+  @@map("brands")
+}
+
+model Style {
+  id          BigInt  @id @default(autoincrement())
+  name        String  @unique @db.VarChar(100)
+  slug        String  @unique @db.VarChar(150)
+  description String? @db.Text
+  image       String? @db.Text
+
+  productStyles ProductStyle[]
+
+  @@map("styles")
+}
+
+model Product {
+  id             BigInt   @id @default(autoincrement())
+  categoryId     BigInt   @map("category_id")
+  brandId        BigInt?  @map("brand_id")
+  name           String   @db.VarChar(200)
+  slug           String   @unique @db.VarChar(220)
+  description    String?  @db.Text
+  specifications Json?    @db.JsonB
+  warrantyMonths Int      @default(12) @map("warranty_months")
+  status         String   @default("ACTIVE") @db.VarChar(20) // ACTIVE, INACTIVE, OUT_OF_STOCK
+  isFeatured     Boolean  @default(false) @map("is_featured")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+
+  category      Category         @relation(fields: [categoryId], references: [id])
+  brand         Brand?           @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  variants      ProductVariant[]
+  images        ProductImage[]
+  productStyles ProductStyle[]
+  wishlistItems WishlistItem[]
+  reviews       Review[]
+
+  @@index([slug])
+  @@index([categoryId])
+  @@index([brandId])
+  @@index([status])
+  @@map("products")
+}
+
+model ProductVariant {
+  id            BigInt   @id @default(autoincrement())
+  productId     BigInt   @map("product_id")
+  sku           String   @unique @db.VarChar(80)
+  color         String?  @db.VarChar(80)
+  colorHex      String?  @map("color_hex") @db.VarChar(20)
+  material      String?  @db.VarChar(120)
+  widthCm       Decimal? @map("width_cm") @db.Decimal(10, 2)
+  heightCm      Decimal? @map("height_cm") @db.Decimal(10, 2)
+  depthCm       Decimal? @map("depth_cm") @db.Decimal(10, 2)
+  price         Decimal  @db.Decimal(15, 2)
+  originalPrice Decimal? @map("original_price") @db.Decimal(15, 2)
+  stockQuantity Int      @default(0) @map("stock_quantity")
+  minStockLevel Int      @default(5) @map("min_stock_level")
+  isActive      Boolean  @default(true) @map("is_active")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  product               Product                @relation(fields: [productId], references: [id], onDelete: Cascade)
+  images                ProductImage[]
+  cartItems             CartItem[]
+  orderItems            OrderItem[]
+  inventoryTransactions InventoryTransaction[]
+  inventoryRequests     InventoryRequest[]
+
+  @@index([sku])
+  @@index([productId])
+  @@index([price])
+  @@map("product_variants")
+}
+
+model ProductImage {
+  id        BigInt  @id @default(autoincrement())
+  productId BigInt  @map("product_id")
+  variantId BigInt? @map("variant_id")
+  imageUrl  String  @map("image_url") @db.Text
+  isPrimary Boolean @default(false) @map("is_primary")
+  sortOrder Int     @default(0) @map("sort_order")
+
+  product Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  @@index([productId])
+  @@map("product_images")
+}
+
+model ProductStyle {
+  productId BigInt @map("product_id")
+  styleId   BigInt @map("style_id")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  style   Style   @relation(fields: [styleId], references: [id], onDelete: Cascade)
+
+  @@id([productId, styleId])
+  @@map("product_styles")
+}
+
+// ==========================================
+// NHÓM 3: GIỎ HÀNG & YÊU THÍCH (4 bảng)
+// ==========================================
+
+model Cart {
+  id        BigInt   @id @default(autoincrement())
+  userId    BigInt   @unique @map("user_id")
+  status    String   @default("ACTIVE") @db.VarChar(20)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items CartItem[]
+
+  @@map("carts")
+}
+
+model CartItem {
+  id        BigInt   @id @default(autoincrement())
+  cartId    BigInt   @map("cart_id")
+  variantId BigInt   @map("variant_id")
+  quantity  Int
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  cart    Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variant ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, variantId])
+  @@map("cart_items")
+}
+
+model Wishlist {
+  id        BigInt   @id @default(autoincrement())
+  userId    BigInt   @unique @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  user  User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items WishlistItem[]
+
+  @@map("wishlists")
+}
+
+model WishlistItem {
+  id         BigInt   @id @default(autoincrement())
+  wishlistId BigInt   @map("wishlist_id")
+  productId  BigInt   @map("product_id")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  wishlist Wishlist @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
+  product  Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([wishlistId, productId])
+  @@map("wishlist_items")
+}
+
+// ==========================================
+// NHÓM 4: ĐƠN HÀNG & THANH TOÁN (4 bảng)
+// ==========================================
+
+model Order {
+  id                BigInt   @id @default(autoincrement())
+  orderCode         String   @unique @map("order_code") @db.VarChar(30)
+  userId            BigInt   @map("user_id")
+  addressId         BigInt?  @map("address_id")
+  couponId          BigInt?  @map("coupon_id")
+  processedBy       BigInt?  @map("processed_by")
+  subtotal          Decimal  @db.Decimal(15, 2)
+  discountAmount    Decimal  @default(0) @map("discount_amount") @db.Decimal(15, 2)
+  shippingFee       Decimal  @default(0) @map("shipping_fee") @db.Decimal(15, 2)
+  totalAmount       Decimal  @map("total_amount") @db.Decimal(15, 2)
+  paymentMethod     String   @map("payment_method") @db.VarChar(30) // COD, MOCK_ONLINE
+  paymentStatus     String   @default("UNPAID") @map("payment_status") @db.VarChar(30) // UNPAID, PENDING, PAID, FAILED, REFUNDED
+  orderStatus       String   @default("PENDING") @map("order_status") @db.VarChar(30) // PENDING, CONFIRMED, PROCESSING, SHIPPING, COMPLETED, CANCELLED
+  shippingRecipient String   @map("shipping_recipient") @db.VarChar(150)
+  shippingPhone     String   @map("shipping_phone") @db.VarChar(20)
+  shippingAddress   String   @map("shipping_address") @db.Text
+  note              String?  @db.Text
+  internalNote      String?  @map("internal_note") @db.Text
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+
+  customer       User                 @relation("CustomerOrders", fields: [userId], references: [id])
+  address        Address?             @relation(fields: [addressId], references: [id], onDelete: SetNull)
+  coupon         Coupon?              @relation(fields: [couponId], references: [id], onDelete: SetNull)
+  processor      User?                @relation("StaffProcessedOrders", fields: [processedBy], references: [id], onDelete: SetNull)
+  items          OrderItem[]
+  payments       Payment[]
+  statusHistory  OrderStatusHistory[]
+  couponUsages   CouponUsage[]
+  supportTickets SupportTicket[]
+  returnRequests ReturnRequest[]
+
+  @@index([orderCode])
+  @@index([userId])
+  @@index([orderStatus])
+  @@index([createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id                 BigInt  @id @default(autoincrement())
+  orderId            BigInt  @map("order_id")
+  variantId          BigInt? @map("variant_id")
+  productName        String  @map("product_name") @db.VarChar(200)
+  sku                String? @db.VarChar(80)
+  variantDescription String? @map("variant_description") @db.Text
+  imageUrl           String? @map("image_url") @db.Text
+  unitPrice          Decimal @map("unit_price") @db.Decimal(15, 2)
+  quantity           Int
+  subtotal           Decimal @db.Decimal(15, 2)
+
+  order            Order             @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variant          ProductVariant?   @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  review           Review?
+  warrantyRequests WarrantyRequest[]
+
+  @@index([orderId])
+  @@map("order_items")
+}
+
+model Payment {
+  id              BigInt    @id @default(autoincrement())
+  orderId         BigInt    @map("order_id")
+  paymentMethod   String    @map("payment_method") @db.VarChar(30)
+  transactionCode String?   @map("transaction_code") @db.VarChar(150)
+  amount          Decimal   @db.Decimal(15, 2)
+  status          String    @default("PENDING") @db.VarChar(30)
+  paidAt          DateTime? @map("paid_at") @db.Timestamptz()
+  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@map("payments")
+}
+
+model OrderStatusHistory {
+  id        BigInt   @id @default(autoincrement())
+  orderId   BigInt   @map("order_id")
+  changedBy BigInt   @map("changed_by")
+  oldStatus String?  @map("old_status") @db.VarChar(30)
+  newStatus String   @map("new_status") @db.VarChar(30)
+  note      String?  @db.Text
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [changedBy], references: [id])
+
+  @@index([orderId])
+  @@map("order_status_history")
+}
+
+// ==========================================
+// NHÓM 5: KHO HÀNG (1 bảng gốc + 1 bảng yêu cầu nhập kho)
+// ==========================================
+
+model InventoryTransaction {
+  id              BigInt   @id @default(autoincrement())
+  variantId       BigInt   @map("variant_id")
+  userId          BigInt   @map("user_id")
+  transactionType String   @map("transaction_type") @db.VarChar(20) // IMPORT, EXPORT, ADJUSTMENT, RETURN
+  quantity        Int
+  stockBefore     Int      @map("stock_before")
+  stockAfter      Int      @map("stock_after")
+  referenceType   String?  @map("reference_type") @db.VarChar(30)
+  referenceId     BigInt?  @map("reference_id")
+  reason          String?  @db.Text
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  variant ProductVariant @relation(fields: [variantId], references: [id])
+  user    User           @relation(fields: [userId], references: [id])
+
+  @@index([variantId])
+  @@index([createdAt])
+  @@map("inventory_transactions")
+}
+
+model InventoryRequest {
+  id           BigInt   @id @default(autoincrement())
+  variantId    BigInt   @map("variant_id")
+  requestedBy  BigInt   @map("requested_by")
+  reviewedBy   BigInt?  @map("reviewed_by")
+  requestedQty Int      @map("requested_qty")
+  reason       String?  @db.Text
+  status       String   @default("PENDING") @db.VarChar(30) // PENDING, APPROVED, REJECTED
+  adminNote    String?  @map("admin_note") @db.Text
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+
+  variant   ProductVariant @relation(fields: [variantId], references: [id])
+  requester User           @relation("StaffInventoryRequests", fields: [requestedBy], references: [id])
+  reviewer  User?          @relation("AdminInventoryReviews", fields: [reviewedBy], references: [id], onDelete: SetNull)
+
+  @@map("inventory_requests")
+}
+
+// ==========================================
+// NHÓM 6: KHUYẾN MÃI (2 bảng)
+// ==========================================
+
+model Coupon {
+  id             BigInt   @id @default(autoincrement())
+  code           String   @unique @db.VarChar(50)
+  discountType   String   @map("discount_type") @db.VarChar(20) // PERCENTAGE, FIXED_AMOUNT
+  discountValue  Decimal  @map("discount_value") @db.Decimal(15, 2)
+  minOrderAmount Decimal  @default(0) @map("min_order_amount") @db.Decimal(15, 2)
+  maxDiscount    Decimal? @map("max_discount") @db.Decimal(15, 2)
+  usageLimit     Int?     @map("usage_limit")
+  usedCount      Int      @default(0) @map("used_count")
+  startAt        DateTime @map("start_at") @db.Timestamptz()
+  endAt          DateTime @map("end_at") @db.Timestamptz()
+  isActive       Boolean  @default(true) @map("is_active")
+
+  orders       Order[]
+  couponUsages CouponUsage[]
+
+  @@index([code])
+  @@map("coupons")
+}
+
+model CouponUsage {
+  id             BigInt   @id @default(autoincrement())
+  couponId       BigInt   @map("coupon_id")
+  userId         BigInt   @map("user_id")
+  orderId        BigInt   @map("order_id")
+  discountAmount Decimal  @map("discount_amount") @db.Decimal(15, 2)
+  usedAt         DateTime @default(now()) @map("used_at") @db.Timestamptz()
+
+  coupon Coupon @relation(fields: [couponId], references: [id])
+  user   User   @relation(fields: [userId], references: [id])
+  order  Order  @relation(fields: [orderId], references: [id])
+
+  @@map("coupon_usages")
+}
+
+// ==========================================
+// NHÓM 7: ĐÁNH GIÁ SẢN PHẨM (1 bảng)
+// ==========================================
+
+model Review {
+  id          BigInt   @id @default(autoincrement())
+  userId      BigInt   @map("user_id")
+  productId   BigInt   @map("product_id")
+  orderItemId BigInt?  @unique @map("order_item_id")
+  rating      Int      @db.SmallInt
+  comment     String?  @db.Text
+  imageUrl    String?  @map("image_url") @db.Text
+  status      String   @default("VISIBLE") @db.VarChar(20) // VISIBLE, HIDDEN
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  user      User       @relation(fields: [userId], references: [id])
+  product   Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
+  orderItem OrderItem? @relation(fields: [orderItemId], references: [id], onDelete: SetNull)
+
+  @@index([productId])
+  @@map("reviews")
+}
+
+// ==========================================
+// NHÓM 8: HỖ TRỢ, ĐỔI TRẢ, BẢO HÀNH & LOGS (5 bảng)
+// ==========================================
+
+model SupportTicket {
+  id              BigInt   @id @default(autoincrement())
+  customerId      BigInt   @map("customer_id")
+  assignedStaffId BigInt?  @map("assigned_staff_id")
+  orderId         BigInt?  @map("order_id")
+  category        String   @default("PRODUCT") @db.VarChar(30) // PRODUCT, ORDER, PAYMENT, RETURN, WARRANTY
+  subject         String   @db.VarChar(200)
+  message         String   @db.Text
+  staffReply      String?  @map("staff_reply") @db.Text
+  status          String   @default("OPEN") @db.VarChar(30) // OPEN, IN_PROGRESS, RESOLVED, CLOSED
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+
+  customer      User   @relation("CustomerTickets", fields: [customerId], references: [id])
+  assignedStaff User?  @relation("StaffTickets", fields: [assignedStaffId], references: [id], onDelete: SetNull)
+  order         Order? @relation(fields: [orderId], references: [id], onDelete: SetNull)
+
+  @@map("support_tickets")
+}
+
+model ReturnRequest {
+  id             BigInt   @id @default(autoincrement())
+  orderId        BigInt   @map("order_id")
+  customerId     BigInt   @map("customer_id")
+  approvedBy     BigInt?  @map("approved_by")
+  reason         String   @db.Text
+  evidenceImage  String?  @map("evidence_image") @db.Text
+  status         String   @default("PENDING") @db.VarChar(30) // PENDING, REVIEWING, APPROVED, REJECTED, COMPLETED
+  resolutionNote String?  @map("resolution_note") @db.Text
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+
+  order    Order @relation(fields: [orderId], references: [id])
+  customer User  @relation("CustomerReturns", fields: [customerId], references: [id])
+  approver User? @relation("AdminApprovedReturns", fields: [approvedBy], references: [id], onDelete: SetNull)
+
+  @@map("return_requests")
+}
+
+model WarrantyRequest {
+  id             BigInt   @id @default(autoincrement())
+  orderItemId    BigInt   @map("order_item_id")
+  handledBy      BigInt?  @map("handled_by")
+  reason         String   @db.Text
+  status         String   @default("PENDING") @db.VarChar(30) // PENDING, IN_PROGRESS, RESOLVED, REJECTED
+  resolutionNote String?  @map("resolution_note") @db.Text
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+
+  orderItem OrderItem @relation(fields: [orderItemId], references: [id])
+  handler   User?     @relation(fields: [handledBy], references: [id], onDelete: SetNull)
+
+  @@map("warranty_requests")
+}
+
+model ActivityLog {
+  id         BigInt   @id @default(autoincrement())
+  userId     BigInt   @map("user_id")
+  action     String   @db.VarChar(100)
+  entityType String   @map("entity_type") @db.VarChar(100)
+  entityId   BigInt?  @map("entity_id")
+  oldData    Json?    @map("old_data") @db.JsonB
+  newData    Json?    @map("new_data") @db.JsonB
+  ipAddress  String?  @map("ip_address") @db.VarChar(64)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
+  @@index([entityType])
+  @@index([createdAt])
+  @@map("activity_logs")
+}
+
+model StoreSetting {
+  id             BigInt   @id @default(autoincrement())
+  storeName      String   @default("FurniHome") @map("store_name") @db.VarChar(150)
+  tagline        String   @default("Make Your Space Feel Like Home.") @db.VarChar(255)
+  contactEmail   String   @default("hello@furnihome.vn") @map("contact_email") @db.VarChar(150)
+  contactPhone   String   @default("1900 6868") @map("contact_phone") @db.VarChar(30)
+  storeAddress   String   @default("128 Thảo Điền, TP. Thủ Đức, TP. Hồ Chí Minh") @map("store_address") @db.Text
+  heroTitle      String   @default("Nội thất tinh tế cho không gian sống.") @map("hero_title") @db.VarChar(255)
+  heroSubtitle   String   @default("Những thiết kế Scandinavian & Japandi chế tác từ gỗ tự nhiên bền vững, nâng niu từng khoảnh khắc sum vầy.") @map("hero_subtitle") @db.Text
+  heroImageUrl   String   @default("https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1600&q=80") @map("hero_image_url") @db.Text
+  shippingPolicy String   @default("Miễn phí vận chuyển và lắp đặt nội thành cho đơn hàng từ 5.000.000 ₫.") @map("shipping_policy") @db.Text
+  returnPolicy   String   @default("Hỗ trợ đổi trả trong vòng 7 ngày nếu sản phẩm lỗi kỹ thuật hoặc không đúng mô tả.") @map("return_policy") @db.Text
+  warrantyPolicy String   @default("Bảo hành kết cấu gỗ và khung sofa từ 12 đến 36 tháng theo từng dòng sản phẩm.") @map("warranty_policy") @db.Text
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+
+  @@map("store_settings")
+}
