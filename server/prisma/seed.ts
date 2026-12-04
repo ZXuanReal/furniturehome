@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
+import { seedExtra30Products } from './seed-extra-30';
 
 const prisma = new PrismaClient();
 
@@ -1139,6 +1140,7 @@ async function main() {
     });
   }
 
+  await seedExtra30Products(prisma);
   console.log('FurniHome seed completed successfully!');
 }
 

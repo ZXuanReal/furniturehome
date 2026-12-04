@@ -113,7 +113,25 @@ export const App: React.FC = () => {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </BrowserRouter>
-          <Toaster richColors position="top-right" />
+          <Toaster
+            position="top-right"
+            toastOptions={{
+              classNames: {
+                toast:
+                  '!rounded-2xl !border !border-wood/35 !bg-ivory/95 !text-ink !shadow-soft !backdrop-blur-md !px-4 !py-3.5 !font-sans',
+                title: '!text-sm !font-medium !text-ink',
+                description: '!text-xs !text-brown',
+                success:
+                  '!bg-[#F7F4EF] !border-[#333A32]/30 !text-[#1F241E] [&_[data-icon]]:!text-[#333A32]',
+                info:
+                  '!bg-[#F7F4EF] !border-[#B69A7B]/45 !text-[#1F241E] [&_[data-icon]]:!text-[#76624F]',
+                warning:
+                  '!bg-[#F5EFE6] !border-[#B69A7B]/60 !text-[#5C4530] [&_[data-icon]]:!text-[#9A6B3B]',
+                error:
+                  '!bg-[#FBF3F2] !border-[#C26D63]/45 !text-[#5B2722] [&_[data-icon]]:!text-[#A8443A]',
+              },
+            }}
+          />
         </CompareProvider>
       </AuthProvider>
     </QueryClientProvider>
