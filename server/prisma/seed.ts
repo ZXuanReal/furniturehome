@@ -501,6 +501,381 @@ async function main() {
         { sku: 'RG-CAL-200', color: 'Be Cát', colorHex: '#CBBBA4', material: 'Len & Sợi đay', widthCm: 200, depthCm: 300, heightCm: 1.2, price: 4600000, originalPrice: null, stockQuantity: 0, minStockLevel: 3 },
       ],
     },
+    // --- 18 SẢN PHẨM BỔ SUNG ĐA DẠNG HẠNG MỤC ---
+    {
+      name: 'Sofa Băng Da Bò Milan 2 Chỗ Gọn Nhẹ',
+      slug: 'sofa-bang-da-bo-milan-2-cho',
+      categoryId: subSofa.id,
+      brandId: brandAtelier.id,
+      warrantyMonths: 24,
+      isFeatured: true,
+      description: 'Thiết kế nhỏ gọn lý tưởng cho căn hộ studio và phòng khách vừa, bọc da bò thuộc cao cấp mềm mại kết hợp chân sắt sơn tĩnh điện thanh mảnh.',
+      specifications: {
+        Khung: 'Gỗ thông sấy kết hợp khung thép gia cường',
+        'Đệm ngồi': 'Foam mật độ cao đàn hồi êm ái',
+      },
+      styleIds: [styleModern.id, styleMinimal.id],
+      images: [
+        { url: 'https://images.unsplash.com/photo-1540574163026-643ea20ade25?auto=format&fit=crop&w=1000&q=80', isPrimary: true },
+        { url: 'https://images.unsplash.com/photo-1550254478-ead40cc54513?auto=format&fit=crop&w=1000&q=80', isPrimary: false },
+      ],
+      variants: [
+        { sku: 'SF-MIL-CA-165', color: 'Nâu Caramel', colorHex: '#9C5C38', material: 'Da Bò Thuộc', widthCm: 165, depthCm: 84, heightCm: 78, price: 16800000, originalPrice: 18900000, stockQuantity: 9, minStockLevel: 3 },
+        { sku: 'SF-MIL-BK-165', color: 'Đen Than', colorHex: '#2C2C2C', material: 'Da Bò Thuộc', widthCm: 165, depthCm: 84, heightCm: 78, price: 16800000, originalPrice: null, stockQuantity: 6, minStockLevel: 3 },
+      ],
+    },
+    {
+      name: 'Ghế Đôn Tròn Bọc Vải Bouclé Puff',
+      slug: 'ghe-don-tron-vai-boucle-puff',
+      categoryId: subSofa.id,
+      brandId: brandNordic.id,
+      warrantyMonths: 12,
+      isFeatured: false,
+      description: 'Ghế đôn đa năng dùng gác chân cạnh sofa, làm ghế phụ khi có khách hoặc đôn thay giày tại sảnh ra vào.',
+      specifications: {
+        'Tải trọng': '120 kg',
+        'Vỏ bọc': 'Vải Bouclé dày dặn chống xù',
+      },
+      styleIds: [styleScandi.id, styleMinimal.id],
+      images: [
+        { url: 'https://images.unsplash.com/photo-1586023492125-27b2c045efd7?auto=format&fit=crop&w=1000&q=80', isPrimary: true },
+      ],
+      variants: [
+        { sku: 'OT-PUF-IV-45', color: 'Trắng Kem', colorHex: '#EFECE6', material: 'Vải Bouclé', widthCm: 45, depthCm: 45, heightCm: 42, price: 1950000, originalPrice: 2300000, stockQuantity: 20, minStockLevel: 5 },
+        { sku: 'OT-PUF-BR-45', color: 'Nâu Đất', colorHex: '#7A5C48', material: 'Vải Nhung', widthCm: 45, depthCm: 45, heightCm: 42, price: 2050000, originalPrice: null, stockQuantity: 11, minStockLevel: 5 },
+      ],
+    },
+    {
+      name: 'Bàn Trà Đôi Mặt Đá Marble Aura',
+      slug: 'ban-tra-doi-mat-da-marble-aura',
+      categoryId: subCoffeeTable.id,
+      brandId: brandAtelier.id,
+      warrantyMonths: 24,
+      isFeatured: true,
+      description: 'Cặp bàn trà lồng thông minh mặt đá marble vân mây tự nhiên, dễ dàng kéo rộng khi tiếp khách hoặc xếp gọn tiết kiệm diện tích.',
+      specifications: {
+        'Mặt bàn': 'Đá Marble nhân tạo chống thấm ố',
+        Khung: 'Thép sơn tĩnh điện vàng đồng / đen mờ',
+      },
+      styleIds: [styleModern.id, styleMinimal.id],
+      images: [
+        { url: 'https://images.unsplash.com/photo-1532372320572-cda25653a26d?auto=format&fit=crop&w=1000&q=80', isPrimary: true },
+      ],
+      variants: [
+        { sku: 'TB-AUR-WH-80', color: 'Trắng Vân Mây', colorHex: '#F2F0EB', material: 'Đá Marble & Kim loại', widthCm: 80, depthCm: 80, heightCm: 40, price: 5900000, originalPrice: 6800000, stockQuantity: 10, minStockLevel: 3 },
+        { sku: 'TB-AUR-BK-80', color: 'Đen Vân Tia', colorHex: '#353535', material: 'Đá Marble & Kim loại', widthCm: 80, depthCm: 80, heightCm: 40, price: 6200000, originalPrice: null, stockQuantity: 4, minStockLevel: 3 },
+      ],
+    },
+    {
+      name: 'Tủ Trang Trí Sideboard Gỗ Tần Bì Lumo',
+      slug: 'tu-trang-tri-sideboard-lumo',
+      categoryId: subCoffeeTable.id,
+      brandId: brandKanso.id,
+      warrantyMonths: 24,
+      isFeatured: false,
+      description: 'Tủ thấp đa năng phù hợp đặt phòng khách hoặc hành lang, mặt cánh mây mắt cáo thoáng khí mang nét ấm áp Á Đông.',
+      specifications: {
+        'Cánh tủ': 'Gỗ tần bì kết hợp đan mây tự nhiên',
+        'Chịu lực': 'Mặt trên chịu tải 50 kg',
+      },
+      styleIds: [styleJapandi.id, styleScandi.id],
+      images: [
+        { url: 'https://images.unsplash.com/photo-1595428774223-ef52624120d2?auto=format&fit=crop&w=1000&q=80', isPrimary: true },
+      ],
+      variants: [
+        { sku: 'SB-LUM-140', color: 'Tần Bì Tự Nhiên', colorHex: '#CFAF86', material: 'Gỗ tần bì & Mây', widthCm: 140, depthCm: 40, heightCm: 76, price: 8900000, originalPrice: 9800000, stockQuantity: 7, minStockLevel: 2 },
+      ],
+    },
+    {
+      name: 'Giường Ngủ Gỗ Sồi Nhật Kanso Chân Thấp',
+      slug: 'giuong-ngu-go-soi-kanso-chan-thap',
+      categoryId: subBed.id,
+      brandId: brandKanso.id,
+      warrantyMonths: 36,
+      isFeatured: true,
+      description: 'Giường ngủ phong cách Nhật tối giản với kết cấu mộng gỗ chắc chắn, chiều cao thấp giúp căn phòng ngủ trông cao và thoáng hơn.',
+      specifications: {
+        'Chất liệu': '100% gỗ sồi trắng nguyên khối',
+        'Chiều cao gầm': '14 cm (lọt robot hút bụi)',
+      },
+      styleIds: [styleJapandi.id, styleMinimal.id],
+      images: [
+        { url: 'https://images.unsplash.com/photo-1616594039964-ae9021a400a0?auto=format&fit=crop&w=1000&q=80', isPrimary: true },
+      ],
+      variants: [
+        { sku: 'BD-KAN-160', color: 'Sồi Tự Nhiên', colorHex: '#C8AA84', material: 'Gỗ sồi', widthCm: 168, depthCm: 210, heightCm: 85, price: 11800000, originalPrice: 13200000, stockQuantity: 8, minStockLevel: 3 },
+        { sku: 'BD-KAN-180', color: 'Sồi Tự Nhiên', colorHex: '#C8AA84', material: 'Gỗ sồi', widthCm: 188, depthCm: 210, heightCm: 85, price: 13400000, originalPrice: null, stockQuantity: 5, minStockLevel: 3 },
+      ],
+    },
+    {
+      name: 'Tab Đầu Giường 2 Ngăn Kéo Nori',
+      slug: 'tab-dau-giuong-2-ngan-keo-nori',
+      categoryId: subBed.id,
+      brandId: brandNordic.id,
+      warrantyMonths: 18,
+      isFeatured: false,
+      description: 'Tủ đầu giường nhỏ gọn với 2 ngăn kéo ray giảm chấn êm ái và phần tay nắm âm tinh tế.',
+      specifications: {
+        'Số ngăn': '2 ngăn kéo trượt êm',
+        'Gỗ': 'Gỗ sồi kết hợp veneer tự nhiên',
+      },
+      styleIds: [styleScandi.id, styleJapandi.id],
+      images: [
+        { url: 'https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=1000&q=80', isPrimary: true },
+      ],
+      variants: [
+        { sku: 'NS-NOR-48-OA', color: 'Vàng Sồi', colorHex: '#C7A67B', material: 'Gỗ sồi', widthCm: 48, depthCm: 40, heightCm: 52, price: 2450000, originalPrice: 2850000, stockQuantity: 16, minStockLevel: 4 },
+        { sku: 'NS-NOR-48-WA', color: 'Nâu Óc Chó', colorHex: '#5F4332', material: 'Gỗ óc chó', widthCm: 48, depthCm: 40, heightCm: 52, price: 2650000, originalPrice: null, stockQuantity: 9, minStockLevel: 4 },
+      ],
+    },
+    {
+      name: 'Bàn Trang Điểm Gương Tròn Clara Gỗ Sồi',
+      slug: 'ban-trang-diem-guong-tron-clara',
+      categoryId: subBed.id,
+      brandId: brandNordic.id,
+      warrantyMonths: 24,
+      isFeatured: false,
+      description: 'Bàn trang điểm thanh lịch tích hợp gương tròn soi sắc nét, 2 ngăn kéo phân ô mỹ phẩm và đôn ngồi bọc nỉ đồng bộ.',
+      specifications: {
+        'Bộ sản phẩm': 'Bàn + Gương tròn + Ghế đôn bọc vải',
+        'Ngăn kéo': 'Chia ô đựng phụ kiện tiện lợi',
+      },
+      styleIds: [styleScandi.id, styleModern.id],
+      images: [
+        { url: 'https://images.unsplash.com/photo-1616486029423-aaa4789e8c9a?auto=format&fit=crop&w=1000&q=80', isPrimary: true },
+      ],
+      variants: [
+        { sku: 'VD-CLA-90', color: 'Kem & Sồi', colorHex: '#E0D5C5', material: 'Gỗ sồi & Kính', widthCm: 90, depthCm: 45, heightCm: 132, price: 5200000, originalPrice: 5900000, stockQuantity: 11, minStockLevel: 3 },
+      ],
+    },
+    {
+      name: 'Tủ Ngăn Kéo 6 Hộc Gỗ Sồi Moka',
+      slug: 'tu-ngan-keo-6-hoc-moka',
+      categoryId: subBed.id,
+      brandId: brandKanso.id,
+      warrantyMonths: 24,
+      isFeatured: false,
+      description: 'Tủ lưu trữ 6 ngăn kéo rộng rãi giúp sắp xếp quần áo gấp, khăn trải giường và phụ kiện gọn gàng trong phòng ngủ.',
+      specifications: {
+        'Sức chứa': '6 ngăn kéo sâu 18 cm',
+        'An toàn': 'Tích hợp dây neo chống đổ tường',
+      },
+      styleIds: [styleMinimal.id, styleScandi.id],
+      images: [
+        { url: 'https://images.unsplash.com/photo-1558997519-83ea9252edf8?auto=format&fit=crop&w=1000&q=80', isPrimary: true },
+      ],
+      variants: [
+        { sku: 'CH-MOK-120', color: 'Nâu Cà Phê', colorHex: '#7A5B47', material: 'Gỗ sồi', widthCm: 120, depthCm: 45, heightCm: 82, price: 7900000, originalPrice: null, stockQuantity: 6, minStockLevel: 2 },
+      ],
+    },
+    {
+      name: 'Ghế Ăn Gỗ Sồi Wishbone Đan Dây Cói',
+      slug: 'ghe-an-go-soi-wishbone',
+      categoryId: subDiningTable.id,
+      brandId: brandNordic.id,
+      warrantyMonths: 24,
+      isFeatured: true,
+      description: 'Mẫu ghế ăn biểu tượng Bắc Âu với tựa lưng chữ Y uốn cong bằng hơi nước và mặt ngồi đan dây giấy xoắn thủ công thoáng khí.',
+      specifications: {
+        Khung: 'Gỗ sồi đặc uốn cong nguyên khối',
+        'Mặt ngồi': 'Dây cói giấy xoắn 3 lớp bền chắc',
+      },
+      styleIds: [styleScandi.id, styleJapandi.id],
+      images: [
+        { url: 'https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=1000&q=80', isPrimary: true },
+      ],
+      variants: [
+        { sku: 'DC-WIS-OA', color: 'Sồi Tự Nhiên', colorHex: '#C7A982', material: 'Gỗ sồi & Dây cói', widthCm: 55, depthCm: 51, heightCm: 76, price: 2150000, originalPrice: 2500000, stockQuantity: 32, minStockLevel: 8 },
+        { sku: 'DC-WIS-BK', color: 'Đen Mờ', colorHex: '#282828', material: 'Gỗ tần bì & Dây cói', widthCm: 55, depthCm: 51, heightCm: 76, price: 2250000, originalPrice: null, stockQuantity: 18, minStockLevel: 6 },
+      ],
+    },
+    {
+      name: 'Bàn Ăn Tròn 4 Người Vera Mặt Đá Ceramic',
+      slug: 'ban-an-tron-vera-ceramic',
+      categoryId: subDiningTable.id,
+      brandId: brandAtelier.id,
+      warrantyMonths: 24,
+      isFeatured: false,
+      description: 'Bàn ăn tròn tiết kiệm không gian và tạo cảm giác quây quần, mặt đá Ceramic chịu nhiệt 1200°C chống trầy dao kéo.',
+      specifications: {
+        'Mặt bàn': 'Ceramic dày 12 mm vân đá mờ',
+        'Sức chứa': '4–5 người ngồi thoải mái',
+      },
+      styleIds: [styleModern.id, styleMinimal.id],
+      images: [
+        { url: 'https://images.unsplash.com/photo-1615066390971-03e4e1c36ddf?auto=format&fit=crop&w=1000&q=80', isPrimary: true },
+      ],
+      variants: [
+        { sku: 'DT-VER-110-WH', color: 'Trắng Sứ', colorHex: '#F3F2EE', material: 'Đá Ceramic & Gỗ', widthCm: 110, depthCm: 110, heightCm: 75, price: 8500000, originalPrice: 9600000, stockQuantity: 7, minStockLevel: 3 },
+        { sku: 'DT-VER-120-GR', color: 'Xám Xi Măng', colorHex: '#8A8B88', material: 'Đá Ceramic & Kim loại', widthCm: 120, depthCm: 120, heightCm: 75, price: 9200000, originalPrice: null, stockQuantity: 5, minStockLevel: 3 },
+      ],
+    },
+    {
+      name: 'Ghế Bar Đảo Bếp Khung Sắt Bọc Da Sol',
+      slug: 'ghe-bar-dao-bep-sol',
+      categoryId: subDiningTable.id,
+      brandId: brandAtelier.id,
+      warrantyMonths: 18,
+      isFeatured: false,
+      description: 'Ghế quầy bar chiều cao ngồi 65 cm chuẩn đảo bếp gia đình, đệm bọc da PU chống nước dễ lau chùi dầu mỡ.',
+      specifications: {
+        'Chiều cao mặt ngồi': '65 cm (phù hợp quầy cao 90 cm)',
+        Chân: 'Thép sơn tĩnh điện có gác chân',
+      },
+      styleIds: [styleModern.id],
+      images: [
+        { url: 'https://images.unsplash.com/photo-1580480055273-228ff5388ef8?auto=format&fit=crop&w=1000&q=80', isPrimary: true },
+      ],
+      variants: [
+        { sku: 'BS-SOL-BR', color: 'Nâu Bò', colorHex: '#9A6341', material: 'Da & Kim loại', widthCm: 44, depthCm: 46, heightCm: 92, price: 1850000, originalPrice: 2100000, stockQuantity: 24, minStockLevel: 6 },
+        { sku: 'BS-SOL-BK', color: 'Đen Tuyền', colorHex: '#252525', material: 'Da & Kim loại', widthCm: 44, depthCm: 46, heightCm: 92, price: 1850000, originalPrice: null, stockQuantity: 15, minStockLevel: 6 },
+      ],
+    },
+    {
+      name: 'Tủ Bếp Sideboard Đựng Chén Dĩa Nordic',
+      slug: 'tu-bep-sideboard-dung-chen-dia-nordic',
+      categoryId: subDiningTable.id,
+      brandId: brandNordic.id,
+      warrantyMonths: 24,
+      isFeatured: false,
+      description: 'Tủ phụ phòng ăn có kính sọc mờ che bụi cho ly tách, kèm ngăn kéo đựng dao nĩa và kệ đặt máy pha cà phê.',
+      specifications: {
+        Kính: 'Kính cường lực sọc dọc',
+        'Đợt kệ': 'Điều chỉnh được 3 mức độ cao',
+      },
+      styleIds: [styleScandi.id, styleModern.id],
+      images: [
+        { url: 'https://images.unsplash.com/photo-1617806118233-18e1de247200?auto=format&fit=crop&w=1000&q=80', isPrimary: true },
+      ],
+      variants: [
+        { sku: 'KB-NOR-120', color: 'Sồi & Kính Mờ', colorHex: '#C8AB84', material: 'Gỗ sồi & Kính', widthCm: 120, depthCm: 42, heightCm: 165, price: 10900000, originalPrice: 12000000, stockQuantity: 4, minStockLevel: 2 },
+      ],
+    },
+    {
+      name: 'Ghế Công Thái Học Lưới Lưng Cao ErgoAir',
+      slug: 'ghe-cong-thai-hoc-ergoair',
+      categoryId: subDesk.id,
+      brandId: brandAtelier.id,
+      warrantyMonths: 36,
+      isFeatured: true,
+      description: 'Ghế làm việc công thái học bảo vệ thắt lưng khi ngồi lâu, tựa đầu 2D, tay vịn 3D và lưới thoáng khí đàn hồi cao.',
+      specifications: {
+        'Ngả lưng': 'Khóa 3 góc độ 90° / 110° / 135°',
+        Piston: 'Class 4 chịu tải 135 kg',
+      },
+      styleIds: [styleModern.id, styleMinimal.id],
+      images: [
+        { url: 'https://images.unsplash.com/photo-1580480055273-228ff5388ef8?auto=format&fit=crop&w=1000&q=80', isPrimary: true },
+      ],
+      variants: [
+        { sku: 'EC-ERG-GR', color: 'Xám Ghi', colorHex: '#7A7E82', material: 'Lưới & Hợp kim nhôm', widthCm: 66, depthCm: 64, heightCm: 122, price: 4900000, originalPrice: 5800000, stockQuantity: 15, minStockLevel: 4 },
+        { sku: 'EC-ERG-BK', color: 'Đen', colorHex: '#202224', material: 'Lưới & Nhựa ABS', widthCm: 66, depthCm: 64, heightCm: 122, price: 4600000, originalPrice: null, stockQuantity: 19, minStockLevel: 4 },
+      ],
+    },
+    {
+      name: 'Bàn Làm Việc Nâng Hạ Thông Minh FlexDesk',
+      slug: 'ban-lam-viec-nang-ha-flexdesk',
+      categoryId: subDesk.id,
+      brandId: brandAtelier.id,
+      warrantyMonths: 36,
+      isFeatured: false,
+      description: 'Bàn nâng hạ độ cao bằng động cơ kép êm ái từ 72–118 cm giúp thay đổi tư thế đứng/ngồi linh hoạt, nhớ sẵn 4 vị trí.',
+      specifications: {
+        'Động cơ': 'Dual Motor < 45 dB, tải 100 kg',
+        'Bảng điều khiển': 'Màn hình LED nhớ 4 độ cao',
+      },
+      styleIds: [styleModern.id, styleMinimal.id],
+      images: [
+        { url: 'https://images.unsplash.com/photo-1518455027359-f3f8164ba6bd?auto=format&fit=crop&w=1000&q=80', isPrimary: true },
+      ],
+      variants: [
+        { sku: 'SD-FLX-140', color: 'Óc Chó & Đen', colorHex: '#6E503B', material: 'Gỗ & Khung thép', widthCm: 140, depthCm: 70, heightCm: 75, price: 7600000, originalPrice: 8500000, stockQuantity: 9, minStockLevel: 3 },
+        { sku: 'SD-FLX-160', color: 'Trắng & Sồi', colorHex: '#EDEAE4', material: 'Gỗ & Khung thép', widthCm: 160, depthCm: 75, heightCm: 75, price: 8400000, originalPrice: null, stockQuantity: 5, minStockLevel: 3 },
+      ],
+    },
+    {
+      name: 'Tủ Hồ Sơ Di Động 3 Ngăn Kéo MiniCab',
+      slug: 'tu-ho-so-di-dong-minicab',
+      categoryId: subDesk.id,
+      brandId: brandNordic.id,
+      warrantyMonths: 18,
+      isFeatured: false,
+      description: 'Hộc tủ có bánh xe khóa trượt gọn dưới gầm bàn làm việc, tích hợp khóa tổng bảo mật tài liệu.',
+      specifications: {
+        'Bánh xe': '4 bánh xoay 360° có khóa hãm',
+        'Khóa': '1 ổ khóa cho cả 3 ngăn kéo',
+      },
+      styleIds: [styleMinimal.id, styleScandi.id],
+      images: [
+        { url: 'https://images.unsplash.com/photo-1594620302200-9a762244a156?auto=format&fit=crop&w=1000&q=80', isPrimary: true },
+      ],
+      variants: [
+        { sku: 'FC-MIN-40-WH', color: 'Trắng Sữa', colorHex: '#F3F1EC', material: 'Gỗ MDF lõi xanh', widthCm: 40, depthCm: 46, heightCm: 60, price: 1950000, originalPrice: null, stockQuantity: 17, minStockLevel: 4 },
+      ],
+    },
+    {
+      name: 'Đèn Sàn Đứng Vòng Cung Kim Loại Halo',
+      slug: 'den-san-dung-vong-cung-halo',
+      categoryId: catDecor.id,
+      brandId: brandAtelier.id,
+      warrantyMonths: 12,
+      isFeatured: true,
+      description: 'Đèn sàn thân uốn vòng cung vươn qua sofa hoặc bàn đọc sách, đế đá tự nhiên nặng chống nghiêng đổ.',
+      specifications: {
+        'Đế đèn': 'Đá Marble nguyên khối đường kính 32 cm',
+        'Công tắc': 'Đạp chân tiện lợi trên dây nguồn',
+      },
+      styleIds: [styleModern.id, styleMinimal.id],
+      images: [
+        { url: 'https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=1000&q=80', isPrimary: true },
+      ],
+      variants: [
+        { sku: 'FL-HAL-BR', color: 'Đồng Xước', colorHex: '#B69567', material: 'Kim loại & Đá Marble', widthCm: 40, depthCm: 105, heightCm: 185, price: 3150000, originalPrice: 3650000, stockQuantity: 10, minStockLevel: 3 },
+        { sku: 'FL-HAL-BK', color: 'Đen Mờ', colorHex: '#252525', material: 'Kim loại & Đá Marble', widthCm: 40, depthCm: 105, heightCm: 185, price: 2950000, originalPrice: null, stockQuantity: 8, minStockLevel: 3 },
+      ],
+    },
+    {
+      name: 'Gương Đứng Toàn Thân Khung Gỗ Bo Tròn Mira',
+      slug: 'guong-dung-toan-than-mira',
+      categoryId: catDecor.id,
+      brandId: brandNordic.id,
+      warrantyMonths: 12,
+      isFeatured: false,
+      description: 'Gương soi toàn thân khung gỗ sồi bo góc mềm mại, có chân chống gập phía sau hoặc treo sát tường tùy chọn.',
+      specifications: {
+        'Mặt gương': 'Phôi Bỉ 5 mm tráng bạc không biến dạng hình',
+        'Kiểu đặt': 'Chân đứng độc lập hoặc tựa tường',
+      },
+      styleIds: [styleScandi.id, styleJapandi.id],
+      images: [
+        { url: 'https://images.unsplash.com/photo-1618220179428-22790b461013?auto=format&fit=crop&w=1000&q=80', isPrimary: true },
+      ],
+      variants: [
+        { sku: 'MR-MIR-60-OA', color: 'Sồi Tự Nhiên', colorHex: '#C7A982', material: 'Gỗ sồi & Gương Bỉ', widthCm: 60, depthCm: 5, heightCm: 170, price: 2750000, originalPrice: 3100000, stockQuantity: 13, minStockLevel: 4 },
+        { sku: 'MR-MIR-60-WA', color: 'Nâu Óc Chó', colorHex: '#634634', material: 'Gỗ óc chó & Gương Bỉ', widthCm: 60, depthCm: 5, heightCm: 170, price: 2950000, originalPrice: null, stockQuantity: 7, minStockLevel: 4 },
+      ],
+    },
+    {
+      name: 'Bộ Bình Gốm Thủ Công Men Mờ Wabi 3 Món',
+      slug: 'bo-binh-gom-thu-cong-wabi-3-mon',
+      categoryId: catDecor.id,
+      brandId: brandKanso.id,
+      warrantyMonths: 6,
+      isFeatured: false,
+      description: 'Set 3 bình gốm dáng hữu cơ tráng men cát lì, thích hợp cắm cành khô trang trí trên bàn trà, kệ tivi hoặc bàn ăn.',
+      specifications: {
+        'Số lượng': 'Set 3 bình kích thước cao 18 / 24 / 30 cm',
+        'Chế tác': 'Nung nhiệt độ cao 1250°C chống thấm nước',
+      },
+      styleIds: [styleJapandi.id, styleMinimal.id],
+      images: [
+        { url: 'https://images.unsplash.com/photo-1612196808214-b8e1d6145a8c?auto=format&fit=crop&w=1000&q=80', isPrimary: true },
+      ],
+      variants: [
+        { sku: 'DC-WAB-IV', color: 'Trắng Cát', colorHex: '#EBE6DC', material: 'Gốm sứ men lì', widthCm: 16, depthCm: 16, heightCm: 30, price: 890000, originalPrice: 1050000, stockQuantity: 28, minStockLevel: 8 },
+        { sku: 'DC-WAB-TE', color: 'Nâu Đất Nung', colorHex: '#A76A52', material: 'Gốm sứ men lì', widthCm: 16, depthCm: 16, heightCm: 30, price: 890000, originalPrice: null, stockQuantity: 15, minStockLevel: 6 },
+      ],
+    },
   ];
 
   const createdVariants: Array<{ id: bigint; productId: bigint; name: string; sku: string; price: number; color: string | null; material: string | null }> = [];
