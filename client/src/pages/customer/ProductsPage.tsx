@@ -458,7 +458,7 @@ export const ProductsPage: React.FC = () => {
             {activeFiltersCount > 0 && (
               <button
                 onClick={resetAllFilters}
-                className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100"
+                className="inline-flex items-center gap-1 rounded-full border border-[#E6C5BC] bg-[#FBF1EE] px-3 py-1.5 text-xs font-medium text-[#943B2E] hover:bg-[#F5E4DF]"
               >
                 <RotateCcw className="h-3 w-3" /> Xóa bộ lọc ({activeFiltersCount})
               </button>

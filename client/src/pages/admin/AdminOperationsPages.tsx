@@ -54,7 +54,7 @@ export const AdminReviewsPage: React.FC = () => {
                 <div className="flex items-center gap-2 text-xs">
                   <span className="font-semibold text-ink">{r.user?.fullName}</span>
                   <span className="text-muted">· {r.product?.name}</span>
-                  <span className="inline-flex items-center gap-0.5 text-amber-500 font-semibold">
+                  <span className="inline-flex items-center gap-0.5 text-[#B8863B] font-semibold">
                     {r.rating} <Star className="h-3 w-3 fill-current" />
                   </span>
                   <StatusBadge status={r.status} type="generic" />
@@ -404,13 +404,13 @@ export const AdminReportsPage: React.FC = () => {
           <p className="text-xs text-muted">Tổng đơn phát sinh</p>
           <p className="text-3xl font-bold mt-1">{data.summary.totalOrders}</p>
         </div>
-        <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-5">
-          <p className="text-xs text-emerald-700">Đơn hoàn thành</p>
-          <p className="text-3xl font-bold text-emerald-800 mt-1">{data.summary.completedOrders}</p>
+        <div className="rounded-2xl border border-[#C8D6C6] bg-[#EDF2EC]/80 p-5">
+          <p className="text-xs text-[#2F4432]">Đơn hoàn thành</p>
+          <p className="text-3xl font-bold text-[#2F4432] mt-1">{data.summary.completedOrders}</p>
         </div>
-        <div className="rounded-2xl border border-rose-200 bg-rose-50/50 p-5">
-          <p className="text-xs text-rose-700">Đơn đã hủy</p>
-          <p className="text-3xl font-bold text-rose-800 mt-1">{data.summary.cancelledOrders}</p>
+        <div className="rounded-2xl border border-[#E6C5BC] bg-[#FBF1EE]/90 p-5">
+          <p className="text-xs text-[#943B2E]">Đơn đã hủy</p>
+          <p className="text-3xl font-bold text-[#943B2E] mt-1">{data.summary.cancelledOrders}</p>
         </div>
       </div>
 

@@ -223,7 +223,7 @@ export const OrderDetailPage: React.FC = () => {
                               productName: item.productName,
                             })
                           }
-                          className="inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-[11px] font-medium text-amber-800 hover:bg-amber-100"
+                          className="inline-flex items-center gap-1 rounded-full bg-[#F7F1E4] border border-[#E4D3B3] px-3 py-1 text-[11px] font-medium text-[#7D5A2B] hover:bg-[#EFE5D1]"
                         >
                           <Star className="h-3 w-3" /> Đánh giá
                         </button>
@@ -263,7 +263,7 @@ export const OrderDetailPage: React.FC = () => {
               <span className="tabular-nums">{formatVND(order.shippingFee)}</span>
             </div>
             {Number(order.discountAmount) > 0 && (
-              <div className="flex justify-between text-emerald-700">
+              <div className="flex justify-between text-[#2F4432]">
                 <span>Giảm giá</span>
                 <span className="tabular-nums">-{formatVND(order.discountAmount)}</span>
               </div>

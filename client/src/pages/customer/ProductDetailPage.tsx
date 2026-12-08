@@ -251,7 +251,7 @@ export const ProductDetailPage: React.FC = () => {
                     <span className="text-base text-muted line-through tabular-nums">
                       {formatVND(activeVariant.originalPrice)}
                     </span>
-                    <span className="rounded-full bg-rose-50 border border-rose-200 px-2.5 py-0.5 text-xs font-semibold text-rose-600">
+                    <span className="rounded-full bg-[#FBF1EE] border border-[#E6C5BC] px-2.5 py-0.5 text-xs font-semibold text-[#943B2E]">
                       Tiết kiệm{' '}
                       {formatVND(activeVariant.originalPrice - activeVariant.price)}
                     </span>
@@ -306,7 +306,7 @@ export const ProductDetailPage: React.FC = () => {
                           <p
                             className={cn(
                               'text-[11px]',
-                              v.stockQuantity > 0 ? 'text-emerald-700' : 'text-rose-600'
+                              v.stockQuantity > 0 ? 'text-[#2F4432]' : 'text-[#943B2E]'
                             )}
                           >
                             {v.stockQuantity > 0 ? `Còn ${v.stockQuantity}` : 'Hết hàng'}
@@ -365,7 +365,7 @@ export const ProductDetailPage: React.FC = () => {
               className="flex-1"
               onClick={() => toggleWishlistMut.mutate(product.id)}
             >
-              <Heart className={cn('h-4 w-4', isWishlisted && 'fill-rose-500 text-rose-500')} />
+              <Heart className={cn('h-4 w-4', isWishlisted && 'fill-[#9E4435] text-[#9E4435]')} />
               {isWishlisted ? 'Đã yêu thích' : 'Lưu yêu thích'}
             </Button>
             <Button
@@ -390,7 +390,7 @@ export const ProductDetailPage: React.FC = () => {
           {/* Commitments */}
           <div className="space-y-2 rounded-2xl bg-white border border-beige p-4 text-xs text-muted">
             <div className="flex items-center gap-2 text-ink">
-              <Check className="h-4 w-4 text-emerald-700" />
+              <Check className="h-4 w-4 text-[#2F4432]" />
               <span>Bảo hành chính hãng {product.warrantyMonths} tháng cho kết cấu & khung</span>
             </div>
             <div className="flex items-center gap-2 text-ink">
@@ -444,10 +444,10 @@ export const ProductDetailPage: React.FC = () => {
                   className={cn(
                     'flex items-start gap-2 rounded-xl p-3 text-xs font-medium',
                     fitsRoom
-                      ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                      ? 'bg-[#EDF2EC] text-[#2F4432] border border-[#C8D6C6]'
                       : barelyFits
-                      ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                      : 'bg-rose-50 text-rose-800 border border-rose-200'
+                      ? 'bg-[#F7F1E4] text-[#7D5A2B] border border-[#E4D3B3]'
+                      : 'bg-[#FBF1EE] text-[#943B2E] border border-[#E6C5BC]'
                   )}
                 >
                   {fitsRoom ? (
@@ -602,7 +602,7 @@ export const ProductDetailPage: React.FC = () => {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <span className="text-sm font-semibold text-ink">{rev.userName}</span>
-                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-medium text-emerald-700">
+                      <span className="rounded-full bg-[#EDF2EC] border border-[#C8D6C6] px-2 py-0.5 text-[10px] font-medium text-[#2F4432]">
                         Đã mua hàng
                       </span>
                     </div>
@@ -610,7 +610,7 @@ export const ProductDetailPage: React.FC = () => {
                   </div>
                   <div className="flex items-center gap-0.5 my-1">
                     {Array.from({ length: rev.rating }).map((_, i) => (
-                      <Star key={i} className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+                      <Star key={i} className="h-3.5 w-3.5 fill-[#B8863B] text-[#B8863B]" />
                     ))}
                   </div>
                   {rev.comment && <p className="text-sm text-ink/90 mt-1">{rev.comment}</p>}

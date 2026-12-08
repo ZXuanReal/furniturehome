@@ -148,13 +148,13 @@ export const ComparePage: React.FC = () => {
                     key={row.label}
                     className={cn(
                       'border-b border-beige/60 last:border-0',
-                      isDifferent && 'bg-amber-50/35'
+                      isDifferent && 'bg-[#F7F1E4]/55'
                     )}
                   >
                     <td className="p-4 pl-5 font-medium text-brown">
                       {row.label}
                       {isDifferent && (
-                        <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] text-amber-800">
+                        <span className="ml-2 rounded border border-[#E4D3B3] bg-[#F7F1E4] px-1.5 py-0.5 text-[10px] text-[#7D5A2B]">
                           Khác biệt
                         </span>
                       )}

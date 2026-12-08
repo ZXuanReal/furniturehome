@@ -380,7 +380,7 @@ export const ProfilePage: React.FC = () => {
                     </div>
                     <p className="text-xs text-muted">{t.message}</p>
                     {t.staffReply && (
-                      <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 p-3 text-xs text-emerald-900">
+                      <div className="rounded-xl bg-[#EDF2EC] border border-[#C8D6C6] p-3 text-xs text-[#2F4432]">
                         <strong>Phản hồi từ nhân viên:</strong> {t.staffReply}
                       </div>
                     )}

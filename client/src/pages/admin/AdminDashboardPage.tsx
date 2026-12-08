@@ -18,7 +18,7 @@ import { adminApi } from '@/features/api';
 import { ErrorState, StatusBadge, TableSkeleton } from '@/components/common/Feedback';
 import { formatDate, formatVND, ORDER_STATUS_META } from '@/lib/utils';
 
-const PIE_COLORS = ['#333A32', '#B69A7B', '#4A7C59', '#D97706', '#6366F1', '#E11D48'];
+const PIE_COLORS = ['#333A32', '#B69A7B', '#4E6B52', '#C59A5B', '#556B78', '#A34A3B'];
 
 export const AdminDashboardPage: React.FC = () => {
   const { data, isLoading, isError, refetch } = useQuery({
@@ -35,32 +35,32 @@ export const AdminDashboardPage: React.FC = () => {
       value: formatVND(data.kpis.totalRevenue),
       sub: `${data.kpis.completedOrdersCount} đơn thành công`,
       icon: DollarSign,
-      bg: 'bg-emerald-50/70 border-emerald-200/70',
-      iconCls: 'bg-emerald-100 text-emerald-700',
+      bg: 'bg-[#EDF2EC]/70 border-[#C8D6C6]',
+      iconCls: 'bg-[#E2EBE0] text-[#2F4432]',
     },
     {
       label: 'Tổng đơn hàng',
       value: String(data.kpis.totalOrders),
       sub: `${data.kpis.pendingOrders} đơn chờ xác nhận`,
       icon: ShoppingBag,
-      bg: 'bg-sky-50/70 border-sky-200/70',
-      iconCls: 'bg-sky-100 text-sky-700',
+      bg: 'bg-[#EEF1F3]/70 border-[#CED8DE]',
+      iconCls: 'bg-[#E3E9ED] text-[#3B4F5C]',
     },
     {
       label: 'Cảnh báo tồn kho',
       value: String(data.kpis.lowStockCount),
       sub: `${data.kpis.outOfStockCount} biến thể hết hàng`,
       icon: AlertTriangle,
-      bg: 'bg-amber-50/70 border-amber-200/70',
-      iconCls: 'bg-amber-100 text-amber-700',
+      bg: 'bg-[#F7F1E4]/70 border-[#E4D3B3]',
+      iconCls: 'bg-[#EFE5D1] text-[#7D5A2B]',
     },
     {
       label: 'Khách hàng & Sản phẩm',
       value: String(data.kpis.totalCustomers),
       sub: `${data.kpis.totalProducts} sản phẩm đang bán`,
       icon: Users,
-      bg: 'bg-violet-50/70 border-violet-200/70',
-      iconCls: 'bg-violet-100 text-violet-700',
+      bg: 'bg-[#F2EDE6]/80 border-[#D9CCB9]',
+      iconCls: 'bg-[#E8DFD2] text-[#5F4D3D]',
     },
   ];
 

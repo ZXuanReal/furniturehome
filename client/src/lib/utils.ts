@@ -37,42 +37,42 @@ export const ORDER_STATUS_META: Record<
 > = {
   PENDING: {
     label: 'Chờ xác nhận',
-    badgeClass: 'bg-amber-50 text-amber-700 border-amber-200',
+    badgeClass: 'bg-[#F7F1E4] text-[#7D5A2B] border-[#E4D3B3]',
     stepIndex: 0,
   },
   CONFIRMED: {
     label: 'Đã xác nhận',
-    badgeClass: 'bg-sky-50 text-sky-700 border-sky-200',
+    badgeClass: 'bg-[#EEF1F3] text-[#3B4F5C] border-[#CED8DE]',
     stepIndex: 1,
   },
   PROCESSING: {
     label: 'Đang chuẩn bị',
-    badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+    badgeClass: 'bg-[#F2EDE6] text-[#5F4D3D] border-[#D9CCB9]',
     stepIndex: 2,
   },
   SHIPPING: {
     label: 'Đang giao hàng',
-    badgeClass: 'bg-violet-50 text-violet-700 border-violet-200',
+    badgeClass: 'bg-[#EAECE8] text-[#3B4A3E] border-[#C6CFC7]',
     stepIndex: 3,
   },
   COMPLETED: {
     label: 'Hoàn thành',
-    badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+    badgeClass: 'bg-[#EDF2EC] text-[#2F4432] border-[#C8D6C6]',
     stepIndex: 4,
   },
   CANCELLED: {
     label: 'Đã hủy',
-    badgeClass: 'bg-rose-50 text-rose-700 border-rose-200',
+    badgeClass: 'bg-[#FBF1EE] text-[#943B2E] border-[#E6C5BC]',
     stepIndex: -1,
   },
 };
 
 export const PAYMENT_STATUS_META: Record<string, { label: string; badgeClass: string }> = {
   UNPAID: { label: 'Chưa thanh toán', badgeClass: 'bg-stone-100 text-stone-700 border-stone-200' },
-  PENDING: { label: 'Chờ thanh toán', badgeClass: 'bg-amber-50 text-amber-700 border-amber-200' },
-  PAID: { label: 'Đã thanh toán', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-  FAILED: { label: 'Thanh toán lỗi', badgeClass: 'bg-rose-50 text-rose-700 border-rose-200' },
-  REFUNDED: { label: 'Đã hoàn tiền', badgeClass: 'bg-sky-50 text-sky-700 border-sky-200' },
+  PENDING: { label: 'Chờ thanh toán', badgeClass: 'bg-[#F7F1E4] text-[#7D5A2B] border-[#E4D3B3]' },
+  PAID: { label: 'Đã thanh toán', badgeClass: 'bg-[#EDF2EC] text-[#2F4432] border-[#C8D6C6]' },
+  FAILED: { label: 'Thanh toán lỗi', badgeClass: 'bg-[#FBF1EE] text-[#943B2E] border-[#E6C5BC]' },
+  REFUNDED: { label: 'Đã hoàn tiền', badgeClass: 'bg-[#EEF1F3] text-[#3B4F5C] border-[#CED8DE]' },
 };
 
 export const NEXT_ORDER_STATUSES: Record<string, Array<{ value: string; label: string }>> = {

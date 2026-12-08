@@ -43,7 +43,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
         {/* Badges */}
         <div className="absolute top-3 left-3 flex flex-col gap-1.5">
           {hasDiscount && (
-            <span className="rounded-full bg-rose-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+            <span className="rounded-full bg-[#9E4435] px-2.5 py-0.5 text-[11px] font-semibold text-white">
               -{discountPct}%
             </span>
           )}
@@ -67,7 +67,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
               title="Yêu thích"
               className={cn(
                 'flex h-8 w-8 items-center justify-center rounded-full bg-white/90 shadow-sm backdrop-blur transition hover:scale-105',
-                isWishlisted ? 'text-rose-600' : 'text-ink hover:text-rose-600'
+                isWishlisted ? 'text-[#9E4435]' : 'text-ink hover:text-[#9E4435]'
               )}
             >
               <Heart className={cn('h-4 w-4', isWishlisted && 'fill-current')} />

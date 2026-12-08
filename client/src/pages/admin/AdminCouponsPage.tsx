@@ -95,7 +95,7 @@ export const AdminCouponsPage: React.FC = () => {
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="rounded-xl bg-emerald-50 p-2 text-emerald-700">
+                  <div className="rounded-xl bg-[#EDF2EC] border border-[#C8D6C6] p-2 text-[#2F4432]">
                     <TicketPercent className="h-5 w-5" />
                   </div>
                   <span className="font-mono text-base font-bold text-ink">{c.code}</span>

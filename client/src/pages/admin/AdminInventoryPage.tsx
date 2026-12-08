@@ -175,7 +175,7 @@ export const AdminInventoryPage: React.FC = () => {
                   <td className="py-3 pr-3 tabular-nums">{t.stockBefore}</td>
                   <td
                     className={`py-3 pr-3 font-bold tabular-nums ${
-                      t.quantity >= 0 ? 'text-emerald-700' : 'text-rose-600'
+                      t.quantity >= 0 ? 'text-[#2F4432]' : 'text-[#943B2E]'
                     }`}
                   >
                     {t.quantity >= 0 ? `+${t.quantity}` : t.quantity}
@@ -209,7 +209,7 @@ export const AdminInventoryPage: React.FC = () => {
                     <p className="text-xs text-muted">{r.productName}</p>
                   </td>
                   <td className="py-3 pr-4 text-xs">{r.requestedByName}</td>
-                  <td className="py-3 pr-4 font-bold text-emerald-700">+{r.requestedQty}</td>
+                  <td className="py-3 pr-4 font-bold text-[#2F4432]">+{r.requestedQty}</td>
                   <td className="py-3 pr-4 text-xs text-muted">{r.reason}</td>
                   <td className="py-3 pr-4">
                     <StatusBadge status={r.status} type="generic" />

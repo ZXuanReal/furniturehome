@@ -43,9 +43,9 @@ export const StatusBadge: React.FC<{
 
   if (type === 'stock') {
     const map: Record<string, { label: string; cls: string }> = {
-      IN_STOCK: { label: 'Còn hàng', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
-      LOW_STOCK: { label: 'Sắp hết', cls: 'bg-amber-50 text-amber-700 border-amber-200' },
-      OUT_OF_STOCK: { label: 'Hết hàng', cls: 'bg-rose-50 text-rose-700 border-rose-200' },
+      IN_STOCK: { label: 'Còn hàng', cls: 'bg-[#EDF2EC] text-[#2F4432] border-[#C8D6C6]' },
+      LOW_STOCK: { label: 'Sắp hết', cls: 'bg-[#F7F1E4] text-[#7D5A2B] border-[#E4D3B3]' },
+      OUT_OF_STOCK: { label: 'Hết hàng', cls: 'bg-[#FBF1EE] text-[#943B2E] border-[#E6C5BC]' },
     };
     const meta = map[status] ?? { label: status, cls: 'bg-stone-100 text-stone-700 border-stone-200' };
     return (
@@ -56,19 +56,19 @@ export const StatusBadge: React.FC<{
   }
 
   const genericMap: Record<string, string> = {
-    ACTIVE: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    VISIBLE: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    APPROVED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    RESOLVED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    COMPLETED: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    OPEN: 'bg-sky-50 text-sky-700 border-sky-200',
-    PENDING: 'bg-amber-50 text-amber-700 border-amber-200',
-    REVIEWING: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-    IN_PROGRESS: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+    ACTIVE: 'bg-[#EDF2EC] text-[#2F4432] border-[#C8D6C6]',
+    VISIBLE: 'bg-[#EDF2EC] text-[#2F4432] border-[#C8D6C6]',
+    APPROVED: 'bg-[#EDF2EC] text-[#2F4432] border-[#C8D6C6]',
+    RESOLVED: 'bg-[#EDF2EC] text-[#2F4432] border-[#C8D6C6]',
+    COMPLETED: 'bg-[#EDF2EC] text-[#2F4432] border-[#C8D6C6]',
+    OPEN: 'bg-[#EEF1F3] text-[#3B4F5C] border-[#CED8DE]',
+    PENDING: 'bg-[#F7F1E4] text-[#7D5A2B] border-[#E4D3B3]',
+    REVIEWING: 'bg-[#F2EDE6] text-[#5F4D3D] border-[#D9CCB9]',
+    IN_PROGRESS: 'bg-[#F2EDE6] text-[#5F4D3D] border-[#D9CCB9]',
     INACTIVE: 'bg-stone-100 text-stone-600 border-stone-200',
     HIDDEN: 'bg-stone-100 text-stone-600 border-stone-200',
-    LOCKED: 'bg-rose-50 text-rose-700 border-rose-200',
-    REJECTED: 'bg-rose-50 text-rose-700 border-rose-200',
+    LOCKED: 'bg-[#FBF1EE] text-[#943B2E] border-[#E6C5BC]',
+    REJECTED: 'bg-[#FBF1EE] text-[#943B2E] border-[#E6C5BC]',
   };
 
   return (
@@ -143,9 +143,9 @@ export const ErrorState: React.FC<{
   message?: string;
   onRetry?: () => void;
 }> = ({ message = 'Không thể tải dữ liệu. Vui lòng thử lại.', onRetry }) => (
-  <div className="flex flex-col items-center justify-center rounded-2xl border border-rose-200 bg-rose-50/60 py-12 px-6 text-center">
-    <AlertCircle className="h-8 w-8 text-rose-500 mb-2" />
-    <p className="text-sm font-medium text-rose-800">{message}</p>
+  <div className="flex flex-col items-center justify-center rounded-2xl border border-[#E6C5BC] bg-[#FBF1EE] py-12 px-6 text-center">
+    <AlertCircle className="h-8 w-8 text-[#943B2E] mb-2" />
+    <p className="text-sm font-medium text-[#943B2E]">{message}</p>
     {onRetry && (
       <Button variant="outline" size="sm" className="mt-4" onClick={onRetry}>
         Thử lại
