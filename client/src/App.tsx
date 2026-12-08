@@ -40,7 +40,6 @@ import {
   AdminUsersPage,
   AdminEmployeesPage,
   AdminReportsPage,
-  AdminSettingsPage,
   AdminActivityLogsPage,
 } from '@/pages/admin/AdminOperationsPages';
 
@@ -105,7 +104,6 @@ export const App: React.FC = () => {
                   <Route path="reviews" element={<AdminReviewsPage />} />
                   <Route path="users" element={<AdminUsersPage />} />
                   <Route path="employees" element={<AdminEmployeesPage />} />
-                  <Route path="settings" element={<AdminSettingsPage />} />
                   <Route path="activity-logs" element={<AdminActivityLogsPage />} />
                 </Route>
               </Route>

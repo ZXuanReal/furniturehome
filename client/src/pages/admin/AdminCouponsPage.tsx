@@ -138,7 +138,7 @@ export const AdminCouponsPage: React.FC = () => {
               <div className="flex justify-end">
                 <button
                   onClick={() => deleteMut.mutate(c.id)}
-                  className="inline-flex items-center gap-1 text-xs text-rose-600 hover:underline"
+                  className="inline-flex items-center gap-1 text-xs text-[#9E4435] hover:underline"
                 >
                   <Trash2 className="h-3.5 w-3.5" /> Xóa mã
                 </button>

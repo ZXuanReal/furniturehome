@@ -15,7 +15,7 @@ export const StatusBadge: React.FC<{
     return (
       <span
         className={cn(
-          'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium',
+          'inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium',
           meta.badgeClass
         )}
       >
@@ -32,7 +32,7 @@ export const StatusBadge: React.FC<{
     return (
       <span
         className={cn(
-          'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium',
+          'inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium',
           meta.badgeClass
         )}
       >
@@ -49,7 +49,7 @@ export const StatusBadge: React.FC<{
     };
     const meta = map[status] ?? { label: status, cls: 'bg-stone-100 text-stone-700 border-stone-200' };
     return (
-      <span className={cn('inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium', meta.cls)}>
+      <span className={cn('inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium', meta.cls)}>
         {meta.label}
       </span>
     );
@@ -74,7 +74,7 @@ export const StatusBadge: React.FC<{
   return (
     <span
       className={cn(
-        'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium',
+        'inline-flex items-center whitespace-nowrap rounded-full border px-2.5 py-0.5 text-xs font-medium',
         genericMap[status] ?? 'bg-stone-100 text-stone-700 border-stone-200'
       )}
     >

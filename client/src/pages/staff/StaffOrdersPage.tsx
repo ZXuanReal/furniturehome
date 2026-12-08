@@ -85,39 +85,39 @@ export const StaffOrdersPage: React.FC = () => {
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b border-slate-100 text-left text-xs uppercase text-slate-500">
-                  <th className="py-3 pr-4">Mã đơn</th>
-                  <th className="py-3 pr-4">Khách hàng</th>
-                  <th className="py-3 pr-4">Địa chỉ</th>
-                  <th className="py-3 pr-4">Tổng tiền</th>
-                  <th className="py-3 pr-4">Thanh toán</th>
-                  <th className="py-3 pr-4">Trạng thái</th>
-                  <th className="py-3 pr-4">Ngày đặt</th>
-                  <th className="py-3 text-right">Thao tác</th>
+                  <th className="py-3 pr-4 whitespace-nowrap">Mã đơn</th>
+                  <th className="py-3 pr-4 whitespace-nowrap">Khách hàng</th>
+                  <th className="py-3 pr-4 whitespace-nowrap">Địa chỉ</th>
+                  <th className="py-3 pr-4 whitespace-nowrap">Tổng tiền</th>
+                  <th className="py-3 pr-4 whitespace-nowrap">Thanh toán</th>
+                  <th className="py-3 pr-4 whitespace-nowrap">Trạng thái</th>
+                  <th className="py-3 pr-4 whitespace-nowrap">Ngày đặt</th>
+                  <th className="py-3 text-right whitespace-nowrap">Thao tác</th>
                 </tr>
               </thead>
               <tbody>
                 {data.items.map((o) => (
                   <tr key={o.id} className="border-b border-slate-100 last:border-0">
-                    <td className="py-3 pr-4 font-semibold text-slate-900">{o.orderCode}</td>
+                    <td className="py-3 pr-4 font-semibold text-ink whitespace-nowrap">{o.orderCode}</td>
                     <td className="py-3 pr-4">
-                      <p className="font-medium text-slate-900">{o.shippingRecipient}</p>
-                      <p className="text-xs text-slate-500">{o.shippingPhone}</p>
+                      <p className="font-medium text-ink whitespace-nowrap">{o.shippingRecipient}</p>
+                      <p className="text-xs text-muted">{o.shippingPhone}</p>
                     </td>
-                    <td className="py-3 pr-4 text-xs text-slate-600 max-w-xs truncate">
+                    <td className="py-3 pr-4 text-xs text-muted max-w-[220px] truncate">
                       {o.shippingAddress}
                     </td>
-                    <td className="py-3 pr-4 font-semibold tabular-nums">{formatVND(o.totalAmount)}</td>
-                    <td className="py-3 pr-4">
+                    <td className="py-3 pr-4 font-semibold tabular-nums whitespace-nowrap">{formatVND(o.totalAmount)}</td>
+                    <td className="py-3 pr-4 whitespace-nowrap">
                       <StatusBadge status={o.paymentStatus} type="payment" />
                     </td>
-                    <td className="py-3 pr-4">
+                    <td className="py-3 pr-4 whitespace-nowrap">
                       <StatusBadge status={o.orderStatus} type="order" />
                     </td>
-                    <td className="py-3 pr-4 text-xs text-slate-500">{formatDate(o.createdAt)}</td>
-                    <td className="py-3 text-right">
+                    <td className="py-3 pr-4 text-xs text-muted whitespace-nowrap">{formatDate(o.createdAt)}</td>
+                    <td className="py-3 text-right whitespace-nowrap">
                       <Link
                         to={`/staff/orders/${o.id}`}
-                        className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100"
+                        className="inline-flex items-center justify-center whitespace-nowrap rounded-lg border border-wood/30 bg-[#F7F4EF] px-3 py-1.5 text-xs font-medium text-ink hover:bg-beige/60 transition"
                       >
                         Chi tiết
                       </Link>
@@ -256,7 +256,7 @@ export const StaffOrderDetailPage: React.FC = () => {
             <p className="font-medium">{order.shippingRecipient}</p>
             <p className="text-xs text-slate-500">{order.shippingPhone}</p>
             <p className="text-xs text-slate-600">{order.shippingAddress}</p>
-            {order.note && <p className="text-xs text-amber-700">Ghi chú khách: {order.note}</p>}
+            {order.note && <p className="text-xs text-[#7D5A2B]">Ghi chú khách: {order.note}</p>}
           </div>
 
           <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-3">

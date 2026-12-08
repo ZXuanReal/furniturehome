@@ -99,32 +99,32 @@ export const StaffDashboardPage: React.FC = () => {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-slate-100 text-left text-xs uppercase text-slate-500">
-                <th className="py-3 pr-4">Mã đơn</th>
-                <th className="py-3 pr-4">Khách hàng</th>
-                <th className="py-3 pr-4">Sản phẩm</th>
-                <th className="py-3 pr-4">Tổng tiền</th>
-                <th className="py-3 pr-4">Trạng thái</th>
-                <th className="py-3 pr-4">Ngày tạo</th>
-                <th className="py-3 text-right">Thao tác</th>
+                <th className="py-3 pr-4 whitespace-nowrap">Mã đơn</th>
+                <th className="py-3 pr-4 whitespace-nowrap">Khách hàng</th>
+                <th className="py-3 pr-4 whitespace-nowrap">Sản phẩm</th>
+                <th className="py-3 pr-4 whitespace-nowrap">Tổng tiền</th>
+                <th className="py-3 pr-4 whitespace-nowrap">Trạng thái</th>
+                <th className="py-3 pr-4 whitespace-nowrap">Ngày tạo</th>
+                <th className="py-3 text-right whitespace-nowrap">Thao tác</th>
               </tr>
             </thead>
             <tbody>
               {data.recentOrders.map((o) => (
                 <tr key={o.id} className="border-b border-slate-100 last:border-0">
-                  <td className="py-3 pr-4 font-semibold text-slate-900">{o.orderCode}</td>
-                  <td className="py-3 pr-4">{o.shippingRecipient}</td>
+                  <td className="py-3 pr-4 font-semibold text-slate-900 whitespace-nowrap">{o.orderCode}</td>
+                  <td className="py-3 pr-4 whitespace-nowrap">{o.shippingRecipient}</td>
                   <td className="py-3 pr-4 text-xs text-slate-600 max-w-xs truncate">
                     {o.items?.map((i) => `${i.productName} (×${i.quantity})`).join(', ')}
                   </td>
-                  <td className="py-3 pr-4 font-medium tabular-nums">{formatVND(o.totalAmount)}</td>
-                  <td className="py-3 pr-4">
+                  <td className="py-3 pr-4 font-medium tabular-nums whitespace-nowrap">{formatVND(o.totalAmount)}</td>
+                  <td className="py-3 pr-4 whitespace-nowrap">
                     <StatusBadge status={o.orderStatus} type="order" />
                   </td>
-                  <td className="py-3 pr-4 text-xs text-slate-500">{formatDate(o.createdAt)}</td>
-                  <td className="py-3 text-right">
+                  <td className="py-3 pr-4 text-xs text-slate-500 whitespace-nowrap">{formatDate(o.createdAt)}</td>
+                  <td className="py-3 text-right whitespace-nowrap">
                     <Link
                       to={`/staff/orders/${o.id}`}
-                      className="rounded-lg bg-olive px-3 py-1.5 text-xs font-medium text-white hover:bg-olive/90"
+                      className="inline-flex items-center justify-center whitespace-nowrap rounded-lg bg-olive px-3 py-1.5 text-xs font-medium text-white hover:bg-olive/90"
                     >
                       Xử lý
                     </Link>
