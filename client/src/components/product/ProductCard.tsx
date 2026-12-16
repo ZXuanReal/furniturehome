@@ -1,7 +1,9 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { useQueryClient } from '@tanstack/react-query';
 import { Heart, Scale, Star } from 'lucide-react';
 import { useCompare } from '@/contexts/CompareContext';
+import { productsApi } from '@/features/api';
 import type { ProductDTO } from '@/lib/api/types';
 import { cn, formatVND, resolveImageUrl } from '@/lib/utils';
 
@@ -16,6 +18,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   isWishlisted = false,
   onToggleWishlist,
 }) => {
+  const qc = useQueryClient();
   const { isInCompare, toggleCompare } = useCompare();
   const primaryImage =
     product.images?.find((i) => i.isPrimary)?.imageUrl ?? product.images?.[0]?.imageUrl;
@@ -28,10 +31,26 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   const inCompare = isInCompare(product.id);
   const outOfStock = (product.totalStock ?? 0) === 0;
 
+  const handlePrefetch = () => {
+    void qc.prefetchQuery({
+      queryKey: ['product-detail', product.slug],
+      queryFn: () => productsApi.detail(product.slug),
+      staleTime: 120_000,
+    });
+  };
+
   return (
-    <div className="group flex flex-col rounded-2xl bg-white border border-beige/70 overflow-hidden transition-all duration-300 hover:shadow-soft hover:-translate-y-0.5">
+    <div
+      onMouseEnter={handlePrefetch}
+      onFocus={handlePrefetch}
+      className="group flex flex-col rounded-2xl bg-white border border-beige/70 overflow-hidden transition-all duration-300 hover:shadow-soft hover:-translate-y-0.5"
+    >
       <div className="relative aspect-[4/3] overflow-hidden bg-ivory">
-        <Link to={`/products/${product.slug}`} className="block h-full w-full">
+        <Link
+          to={`/products/${product.slug}`}
+          state={{ previewProduct: product }}
+          className="block h-full w-full"
+        >
           <img
             src={resolveImageUrl(primaryImage)}
             alt={product.name}
@@ -107,6 +126,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
 
         <Link
           to={`/products/${product.slug}`}
+          state={{ previewProduct: product }}
           className="text-sm font-medium text-ink hover:text-brown line-clamp-2 leading-snug mb-2"
         >
           {product.name}

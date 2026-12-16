@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertTriangle,
@@ -20,6 +20,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useCompare } from '@/contexts/CompareContext';
 import { cartApi, productsApi, wishlistApi } from '@/features/api';
 import { getApiErrorMessage } from '@/lib/api/axios';
+import type { ProductDTO } from '@/lib/api/types';
 import { Button } from '@/components/common/Button';
 import { ErrorState } from '@/components/common/Feedback';
 import { ProductCard } from '@/components/product/ProductCard';
@@ -27,15 +28,19 @@ import { cn, formatDate, formatVND, resolveImageUrl } from '@/lib/utils';
 
 export const ProductDetailPage: React.FC = () => {
   const { slug } = useParams<{ slug: string }>();
+  const location = useLocation();
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { isAuthenticated } = useAuth();
   const { isInCompare, toggleCompare } = useCompare();
+  const previewProduct = (location.state as { previewProduct?: ProductDTO } | null)?.previewProduct;
 
   const { data: product, isLoading, isError, refetch } = useQuery({
     queryKey: ['product-detail', slug],
     queryFn: () => productsApi.detail(slug!),
     enabled: Boolean(slug),
+    staleTime: 120_000,
+    placeholderData: previewProduct && previewProduct.slug === slug ? previewProduct : undefined,
   });
 
   const { data: reviewsData } = useQuery({
@@ -60,10 +65,10 @@ export const ProductDetailPage: React.FC = () => {
   const [roomLengthCm, setRoomLengthCm] = useState<string>('400');
 
   useEffect(() => {
-    if (product?.variants?.length && !selectedVariantId) {
+    if (product?.variants?.length && !product.variants.some((v) => v.id === selectedVariantId)) {
       setSelectedVariantId(product.variants[0].id);
     }
-    if (product?.images?.length && !activeImage) {
+    if (product?.images?.length && !product.images.some((i) => i.imageUrl === activeImage)) {
       const primary = product.images.find((i) => i.isPrimary) ?? product.images[0];
       setActiveImage(primary.imageUrl);
     }
@@ -74,6 +79,7 @@ export const ProductDetailPage: React.FC = () => {
     setSelectedVariantId('');
     setActiveImage('');
     setQuantity(1);
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
   }, [slug]);
 
   const addToCartMut = useMutation({
@@ -268,7 +274,7 @@ export const ProductDetailPage: React.FC = () => {
                   Chọn phiên bản (Màu sắc · Chất liệu · Kích thước)
                 </p>
                 <div className="space-y-2">
-                  {variants.map((v) => {
+                  {variants.map((v, idx) => {
                     const selected = activeVariant?.id === v.id;
                     return (
                       <button
@@ -277,6 +283,14 @@ export const ProductDetailPage: React.FC = () => {
                         onClick={() => {
                           setSelectedVariantId(v.id);
                           setQuantity(1);
+                          if (images.length > 0) {
+                            const matchedImg =
+                              images.find((im) => im.variantId === v.id) ??
+                              images[idx % images.length];
+                            if (matchedImg) {
+                              setActiveImage(matchedImg.imageUrl);
+                            }
+                          }
                         }}
                         className={cn(
                           'flex w-full items-center justify-between rounded-2xl border p-3 text-left transition',

@@ -4,6 +4,14 @@ import { ApiError } from '../../utils/ApiError';
 import { slugify } from '../../utils/generateOrderCode';
 import { recordActivityLog } from '../../utils/activityLogger';
 
+const DETAIL_CACHE_TTL_MS = 60_000;
+const DETAIL_CACHE_MAX_SIZE = 120;
+const detailCache = new Map<string, { data: unknown; expiresAt: number }>();
+
+export function clearProductDetailCache() {
+  detailCache.clear();
+}
+
 function enrichProduct<
   T extends {
     variants: Array<{ price: Prisma.Decimal; originalPrice: Prisma.Decimal | null; stockQuantity: number; isActive: boolean }>;
@@ -195,16 +203,29 @@ export const productService = {
       },
     });
 
-    const materials = Array.from(
-      new Set(variants.map((v) => v.material).filter((m): m is string => Boolean(m)))
-    );
-    const colorsMap = new Map<string, string | null>();
+    const materialCounts = new Map<string, number>();
+    const colorStats = new Map<string, { hex: string | null; count: number }>();
+
     for (const v of variants) {
-      if (v.color && !colorsMap.has(v.color)) {
-        colorsMap.set(v.color, v.colorHex);
+      if (v.material) {
+        materialCounts.set(v.material, (materialCounts.get(v.material) ?? 0) + 1);
+      }
+      if (v.color) {
+        const prev = colorStats.get(v.color);
+        colorStats.set(v.color, {
+          hex: prev?.hex ?? v.colorHex,
+          count: (prev?.count ?? 0) + 1,
+        });
       }
     }
-    const colors = Array.from(colorsMap.entries()).map(([name, hex]) => ({ name, hex }));
+
+    const materials = Array.from(materialCounts.entries())
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'vi'))
+      .map(([name]) => name);
+
+    const colors = Array.from(colorStats.entries())
+      .sort((a, b) => b[1].count - a[1].count || a[0].localeCompare(b[0], 'vi'))
+      .map(([name, info]) => ({ name, hex: info.hex }));
 
     return {
       materials,
@@ -217,6 +238,14 @@ export const productService = {
   },
 
   async getDetail(slugOrId: string) {
+    const cached = detailCache.get(slugOrId);
+    if (cached) {
+      if (cached.expiresAt > Date.now()) {
+        return cached.data;
+      }
+      detailCache.delete(slugOrId);
+    }
+
     const product = await prisma.product.findFirst({
       where: /^\d+$/.test(slugOrId) ? { id: BigInt(slugOrId) } : { slug: slugOrId },
       include: {
@@ -251,19 +280,45 @@ export const productService = {
       },
       take: 4,
       include: {
-        category: true,
-        brand: true,
-        variants: { where: { isActive: true }, orderBy: { price: 'asc' } },
-        images: { orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }] },
-        productStyles: { include: { style: true } },
+        category: { select: { id: true, name: true, slug: true } },
+        brand: { select: { id: true, name: true, slug: true } },
+        variants: {
+          where: { isActive: true },
+          orderBy: { price: 'asc' },
+          select: {
+            id: true,
+            color: true,
+            colorHex: true,
+            price: true,
+            originalPrice: true,
+            stockQuantity: true,
+            isActive: true,
+          },
+        },
+        images: { orderBy: [{ isPrimary: 'desc' }, { sortOrder: 'asc' }], take: 1 },
         reviews: { where: { status: 'VISIBLE' }, select: { rating: true } },
       },
     });
 
-    return {
+    const result = {
       ...enrichProduct(product),
       coordinatedProducts: relatedRaw.map((p) => enrichProduct(p)),
     };
+
+    if (detailCache.size >= DETAIL_CACHE_MAX_SIZE) {
+      const oldestKey = detailCache.keys().next().value;
+      if (oldestKey !== undefined) {
+        detailCache.delete(oldestKey);
+      }
+    }
+
+    const expiresAt = Date.now() + DETAIL_CACHE_TTL_MS;
+    const keys = new Set([slugOrId, product.slug, product.id.toString()]);
+    for (const key of keys) {
+      detailCache.set(key, { data: result, expiresAt });
+    }
+
+    return result;
   },
 
   async compareProducts(idsParam: string) {
@@ -446,6 +501,7 @@ export const productService = {
       return product;
     });
 
+    clearProductDetailCache();
     return created;
   },
 
@@ -606,6 +662,7 @@ export const productService = {
       });
     });
 
+    clearProductDetailCache();
     return updated;
   },
 
@@ -628,6 +685,7 @@ export const productService = {
         entityType: 'PRODUCT',
         entityId: pid,
       });
+      clearProductDetailCache();
       return { archived: true, product: archived };
     }
 
@@ -638,6 +696,7 @@ export const productService = {
       entityType: 'PRODUCT',
       entityId: pid,
     });
+    clearProductDetailCache();
     return { deleted: true };
   },
 };
