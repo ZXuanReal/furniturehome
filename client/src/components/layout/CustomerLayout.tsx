@@ -15,6 +15,7 @@ import {
 import { useAuth } from '@/contexts/AuthContext';
 import { useCompare } from '@/contexts/CompareContext';
 import { cartApi, catalogApi, wishlistApi } from '@/features/api';
+import { ChatWidget } from '@/components/chat/ChatWidget';
 import { cn, formatVND, resolveImageUrl } from '@/lib/utils';
 
 export const CustomerLayout: React.FC = () => {
@@ -321,6 +322,8 @@ export const CustomerLayout: React.FC = () => {
           © {new Date().getFullYear()} FurniHome. Make Your Space Feel Like Home.
         </div>
       </footer>
+
+      <ChatWidget />
     </div>
   );
 };

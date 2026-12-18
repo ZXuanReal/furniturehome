@@ -8,7 +8,7 @@ services:
       POSTGRES_PASSWORD: furnihome_dev_password
       POSTGRES_DB: furnihome_db
     ports:
-      - "5432:5432"
+      - "5433:5432"
     volumes:
       - furnihome_pgdata:/var/lib/postgresql/data
     healthcheck:
