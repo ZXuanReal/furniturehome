@@ -83,6 +83,53 @@ function buildSessionTitle(text: string): string {
   return cleaned.length > 60 ? `${cleaned.slice(0, 60).trim()}...` : cleaned;
 }
 
+function renderInlineMarkdown(text: string): React.ReactNode[] {
+  const tokens = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  return tokens.map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <strong key={idx} className="font-semibold text-ink">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (part.startsWith('`') && part.endsWith('`') && part.length > 2) {
+      return (
+        <code key={idx} className="rounded bg-beige/60 px-1 py-0.5 font-mono text-[11px]">
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    return <React.Fragment key={idx}>{part}</React.Fragment>;
+  });
+}
+
+function renderChatMarkdown(text: string): React.ReactNode {
+  const lines = text.split('\n');
+  return (
+    <div className="space-y-1">
+      {lines.map((line, idx) => {
+        const trimmed = line.trim();
+        if (!trimmed) {
+          return <div key={idx} className="h-1" />;
+        }
+
+        const bulletMatch = line.match(/^\s*[-*•]\s+(.*)$/);
+        if (bulletMatch) {
+          return (
+            <div key={idx} className="flex items-start gap-1.5 pl-0.5">
+              <span className="mt-[2px] text-[#333A32] font-bold">•</span>
+              <span className="flex-1">{renderInlineMarkdown(bulletMatch[1])}</span>
+            </div>
+          );
+        }
+
+        return <p key={idx}>{renderInlineMarkdown(line)}</p>;
+      })}
+    </div>
+  );
+}
+
 export const ChatWidget: React.FC = () => {
   const { user, isAuthenticated } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
@@ -523,13 +570,13 @@ export const ChatWidget: React.FC = () => {
                   >
                     <div
                       className={cn(
-                        'max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed whitespace-pre-line',
+                        'max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed',
                         msg.role === 'user'
-                          ? 'bg-[#333A32] text-white rounded-br-sm'
+                          ? 'bg-[#333A32] text-white rounded-br-sm whitespace-pre-line'
                           : 'bg-white border border-wood/20 text-ink rounded-bl-sm shadow-sm'
                       )}
                     >
-                      {msg.text}
+                      {msg.role === 'model' ? renderChatMarkdown(msg.text) : msg.text}
                     </div>
 
                     {msg.coupons && msg.coupons.length > 0 && (

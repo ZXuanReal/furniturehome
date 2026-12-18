@@ -1,6 +1,10 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
+import fs from 'fs/promises';
+import path from 'path';
 import request from 'supertest';
 import app from '../src/app';
+import { env } from '../src/config/env';
+import { prisma } from '../src/config/database';
 import { signAccessToken } from '../src/utils/jwt';
 import { ROLES } from '../src/constants/enums';
 
@@ -262,6 +266,58 @@ describe('Giai đoạn 3: Luồng "Dùng thử sản phẩm" (POST /api/v1/chat/
       expect([502, 503, 504]).toContain(res.status);
       expect(res.body.success).toBe(false);
       expect(res.body.error).toBeDefined();
+    });
+
+    it('end-to-end thật ở TRYON_MODE=mock: truy vấn DB, ghi file /uploads/tryon/ và phục vụ tĩnh qua GET', async () => {
+      const prevMode = env.TRYON_MODE;
+      env.TRYON_MODE = 'mock';
+      let createdFilePath: string | null = null;
+
+      try {
+        const activeVariant = await prisma.productVariant.findFirst({
+          where: { isActive: true, product: { status: 'ACTIVE' } },
+          select: { id: true, sku: true },
+        });
+        expect(activeVariant).not.toBeNull();
+        const variantId = activeVariant!.id.toString();
+
+        const token = signAccessToken({
+          userId: '309',
+          email: 'stage3-e2e-mock@furnihome.vn',
+          role: ROLES.CUSTOMER,
+        });
+
+        const res = await request(app)
+          .post('/api/v1/chat/try-on')
+          .set('Authorization', `Bearer ${token}`)
+          .field('variantId', variantId)
+          .field('placementHint', 'CENTER')
+          .attach('roomImage', VALID_PNG_BUFFER, {
+            filename: 'living-room.png',
+            contentType: 'image/png',
+          });
+
+        expect(res.status).toBe(200);
+        expect(res.body.success).toBe(true);
+        expect(res.body.data.imageUrl).toMatch(/^\/uploads\/tryon\/.+\.webp$/);
+        expect(res.body.data.variant.id).toBe(variantId);
+        expect(res.body.data.variant.sku).toBe(activeVariant!.sku);
+        expect(typeof res.body.data.disclaimer).toBe('string');
+        expect(res.body.data.disclaimer.length).toBeGreaterThan(0);
+
+        createdFilePath = path.resolve(__dirname, '..', res.body.data.imageUrl.slice(1));
+        const stat = await fs.stat(createdFilePath);
+        expect(stat.size).toBeGreaterThan(0);
+
+        const staticRes = await request(app).get(res.body.data.imageUrl);
+        expect(staticRes.status).toBe(200);
+        expect(Number(staticRes.headers['content-length'] || staticRes.body?.length || 0)).toBeGreaterThan(0);
+      } finally {
+        env.TRYON_MODE = prevMode;
+        if (createdFilePath) {
+          await fs.unlink(createdFilePath).catch(() => undefined);
+        }
+      }
     });
   });
 });
