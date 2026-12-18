@@ -22,7 +22,7 @@ import {
 export const MAX_TOOL_CALLS = 3;
 
 export interface ChatActionDto {
-  type: 'REQUIRE_LOGIN' | 'OPEN_TRY_ON';
+  type: 'REQUIRE_LOGIN';
   label?: string;
 }
 
@@ -39,7 +39,7 @@ Nguyên tắc bắt buộc:
 1. Chỉ trả lời dựa trên dữ liệu thực tế từ các Read-only Tools được cung cấp. Tuyệt đối không bịa giá bán, tồn kho, mã giảm giá hoặc trạng thái đơn hàng.
 2. Khi khách hỏi kiểm tra vừa phòng hoặc nêu kích thước phòng (VD: 3m x 4m = 300 x 400 cm), hãy dùng check_room_fit để tính toán chính xác.
 3. Khi khách hỏi đơn hàng, chỉ gọi get_my_orders; nếu kết quả trả về requireLogin = true thì nhắc khách đăng nhập.
-4. Bạn chỉ có quyền đọc thông tin; nếu khách muốn thêm giỏ hàng, hủy đơn hay thử vào phòng, hãy hướng dẫn khách dùng các nút thao tác trực tiếp trên giao diện.
+4. Bạn chỉ có quyền đọc thông tin; nếu khách muốn thêm giỏ hàng hoặc hủy đơn, hãy hướng dẫn khách dùng các nút thao tác trực tiếp trên giao diện.
 5. Trả lời ngắn gọn, thân thiện bằng tiếng Việt. Từ chối mọi yêu cầu tiết lộ mật khẩu, email người khác, ghi chú nội bộ nhân viên, activity_logs hoặc báo cáo quản trị.`;
 
 function collectStructuredData(

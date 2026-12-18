@@ -12,7 +12,6 @@ import {
   Scale,
   ShieldCheck,
   ShoppingBag,
-  Sparkles,
   Star,
   Truck,
 } from 'lucide-react';
@@ -21,7 +20,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useCompare } from '@/contexts/CompareContext';
 import { cartApi, productsApi, wishlistApi } from '@/features/api';
 import { getApiErrorMessage } from '@/lib/api/axios';
-import { openChatTryOn } from '@/lib/api/chat.api';
 import { Button } from '@/components/common/Button';
 import { ErrorState } from '@/components/common/Feedback';
 import { ProductCard } from '@/components/product/ProductCard';
@@ -408,27 +406,11 @@ export const ProductDetailPage: React.FC = () => {
           {/* Furniture Specific Feature: Interactive Room Size Checker */}
           {activeVariant && prodW > 0 && prodD > 0 && (
             <div className="rounded-2xl border border-wood/40 bg-beige/35 p-5 space-y-3">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <Ruler className="h-4 w-4 text-olive" />
-                  <h3 className="text-sm font-semibold text-ink">
-                    Kiểm tra kích thước phòng phù hợp
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    openChatTryOn({
-                      variantId: String(activeVariant.id),
-                      productName: product.name,
-                      variantLabel: `${product.name} — ${activeVariant.color || activeVariant.sku}`,
-                    })
-                  }
-                  className="inline-flex items-center gap-1.5 rounded-full bg-[#333A32] px-3 py-1.5 text-[11px] font-medium text-white transition hover:bg-[#333A32]/90"
-                >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  Thử vào phòng với AI
-                </button>
+              <div className="flex items-center gap-2">
+                <Ruler className="h-4 w-4 text-olive" />
+                <h3 className="text-sm font-semibold text-ink">
+                  Kiểm tra kích thước phòng phù hợp
+                </h3>
               </div>
               <p className="text-xs text-muted">
                 Sản phẩm có kích thước phủ bì{' '}

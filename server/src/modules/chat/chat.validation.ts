@@ -1,15 +1,5 @@
 import { z } from 'zod';
 
-export const PLACEMENT_HINTS = [
-  'CENTER',
-  'LEFT_WALL',
-  'RIGHT_WALL',
-  'BY_WINDOW',
-  'CORNER',
-] as const;
-
-export type PlacementHint = (typeof PLACEMENT_HINTS)[number];
-
 export const chatMessageSchema = z.object({
   sessionId: z
     .string()
@@ -41,14 +31,5 @@ export const sessionIdParamSchema = z.object({
   id: z.string().trim().regex(/^\d+$/, 'Mã phiên hội thoại không hợp lệ'),
 });
 
-export const tryOnSchema = z.object({
-  variantId: z
-    .string({ required_error: 'Vui lòng chọn biến thể sản phẩm' })
-    .trim()
-    .regex(/^\d+$/, 'Mã biến thể sản phẩm không hợp lệ'),
-  placementHint: z.enum(PLACEMENT_HINTS).optional(),
-});
-
 export type ChatMessageInput = z.infer<typeof chatMessageSchema>;
 export type CreateSessionInput = z.infer<typeof createSessionSchema>;
-export type TryOnInput = z.infer<typeof tryOnSchema>;

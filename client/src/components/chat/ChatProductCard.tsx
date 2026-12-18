@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ShoppingBag, Sparkles, ExternalLink } from 'lucide-react';
+import { ShoppingBag, ExternalLink } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { cartApi } from '@/features/api';
@@ -11,13 +11,11 @@ import { formatVND, resolveImageUrl } from '@/lib/utils';
 
 interface ChatProductCardProps {
   product: ChatSuggestedProduct;
-  onTryOn: (variantId: string, productName: string) => void;
   onNavigate?: () => void;
 }
 
 export const ChatProductCard: React.FC<ChatProductCardProps> = ({
   product,
-  onTryOn,
   onNavigate,
 }) => {
   const { isAuthenticated } = useAuth();
@@ -69,36 +67,24 @@ export const ChatProductCard: React.FC<ChatProductCardProps> = ({
         </div>
       </div>
 
-      <div className="mt-2.5 grid grid-cols-3 gap-1.5">
+      <div className="mt-2.5 grid grid-cols-2 gap-2">
         <Link
           to={`/products/${product.slug}`}
           onClick={onNavigate}
-          className="inline-flex items-center justify-center gap-1 rounded-xl border border-wood/30 bg-[#F7F4EF] px-2 py-1.5 text-[11px] font-medium text-ink hover:bg-beige/60"
+          className="inline-flex items-center justify-center gap-1 rounded-xl border border-wood/30 bg-[#F7F4EF] px-2.5 py-1.5 text-[11px] font-medium text-ink hover:bg-beige/60"
         >
           <ExternalLink className="h-3 w-3" />
-          Chi tiết
+          Xem chi tiết
         </Link>
-
-        <button
-          type="button"
-          disabled={!product.defaultVariantId}
-          onClick={() =>
-            product.defaultVariantId && onTryOn(product.defaultVariantId, product.name)
-          }
-          className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#333A32] px-2 py-1.5 text-[11px] font-medium text-white hover:bg-[#333A32]/90 disabled:opacity-40"
-        >
-          <Sparkles className="h-3 w-3" />
-          Thử phòng
-        </button>
 
         <button
           type="button"
           disabled={!product.defaultVariantId || addToCartMut.isPending}
           onClick={handleAddToCart}
-          className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#333A32]/30 bg-white px-2 py-1.5 text-[11px] font-medium text-[#333A32] hover:bg-beige/40 disabled:opacity-40"
+          className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#333A32] px-2.5 py-1.5 text-[11px] font-medium text-white hover:bg-[#333A32]/90 disabled:opacity-40"
         >
           <ShoppingBag className="h-3 w-3" />
-          {addToCartMut.isPending ? 'Đang thêm' : 'Thêm giỏ'}
+          {addToCartMut.isPending ? 'Đang thêm' : 'Thêm vào giỏ'}
         </button>
       </div>
     </div>

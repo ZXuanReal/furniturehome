@@ -4,8 +4,7 @@ import { sendSuccess } from '../../utils/ApiResponse';
 import { ApiError } from '../../utils/ApiError';
 import { chatService } from './chat.service';
 import { chatHistoryService } from './chat.history.service';
-import { tryOnService } from './tryon.service';
-import { ChatMessageInput, CreateSessionInput, TryOnInput } from './chat.validation';
+import { ChatMessageInput, CreateSessionInput } from './chat.validation';
 
 export const chatController = {
   sendMessage: asyncHandler(async (req: Request, res: Response) => {
@@ -50,26 +49,6 @@ export const chatController = {
       req.user.userId,
       String(req.params.id)
     );
-    return sendSuccess(res, result);
-  }),
-
-  roomTryOn: asyncHandler(async (req: Request, res: Response) => {
-    if (!req.file) {
-      throw ApiError.validation('Vui lòng tải lên ảnh căn phòng (JPG, PNG hoặc WEBP)');
-    }
-    if (!req.user?.userId) {
-      throw ApiError.unauthorized();
-    }
-
-    const body = req.body as TryOnInput;
-    const result = await tryOnService.generateRoomTryOn({
-      roomImageBuffer: req.file.buffer,
-      roomImageMimeType: req.file.mimetype,
-      variantId: body.variantId,
-      placementHint: body.placementHint,
-      userId: req.user.userId,
-    });
-
     return sendSuccess(res, result);
   }),
 };

@@ -1,13 +1,6 @@
 import { apiClient } from '@/lib/api/axios';
 import type { ApiSuccessResponse } from '@/lib/api/types';
 
-export type PlacementHint =
-  | 'CENTER'
-  | 'LEFT_WALL'
-  | 'RIGHT_WALL'
-  | 'BY_WINDOW'
-  | 'CORNER';
-
 export interface ChatHistoryItem {
   role: 'user' | 'model';
   text: string;
@@ -29,7 +22,7 @@ export interface ChatCoupon {
 }
 
 export interface ChatAction {
-  type: 'REQUIRE_LOGIN' | 'OPEN_TRY_ON';
+  type: 'REQUIRE_LOGIN';
   label?: string;
 }
 
@@ -59,33 +52,6 @@ export interface ChatStoredMessage {
   createdAt: string;
 }
 
-export interface RoomTryOnResponse {
-  imageUrl: string;
-  variant: {
-    id: string;
-    productId: string;
-    productName: string;
-    sku: string;
-    color: string | null;
-    material: string | null;
-    price: number;
-    dimensions: string;
-  };
-  disclaimer: string;
-}
-
-export interface OpenChatTryOnPayload {
-  variantId: string;
-  productName?: string;
-  variantLabel?: string;
-}
-
-export const OPEN_CHAT_TRYON_EVENT = 'furnihome:open-chat-tryon';
-
-export function openChatTryOn(payload: OpenChatTryOnPayload) {
-  window.dispatchEvent(new CustomEvent<OpenChatTryOnPayload>(OPEN_CHAT_TRYON_EVENT, { detail: payload }));
-}
-
 export const chatApi = {
   sendMessage: (body: { sessionId?: string; message: string; history?: ChatHistoryItem[] }) =>
     apiClient
@@ -112,12 +78,5 @@ export const chatApi = {
   deleteSession: (sessionId: string) =>
     apiClient
       .delete<ApiSuccessResponse<{ deleted: boolean; id: string }>>(`/chat/sessions/${sessionId}`)
-      .then((r) => r.data.data),
-
-  roomTryOn: (formData: FormData) =>
-    apiClient
-      .post<ApiSuccessResponse<RoomTryOnResponse>>('/chat/try-on', formData, {
-        headers: { 'Content-Type': 'multipart/form-data' },
-      })
       .then((r) => r.data.data),
 };

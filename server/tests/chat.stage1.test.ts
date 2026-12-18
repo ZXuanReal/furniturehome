@@ -104,7 +104,7 @@ describe('Giai đoạn 1: Hạ tầng, Tiện ích dùng chung & Middleware Bả
     });
   });
 
-  describe('Bước 1.2 — Rate Limiter 2 mức (src/middlewares/rateLimit.middleware.ts)', () => {
+  describe('Bước 1.2 — Rate Limiter (src/middlewares/rateLimit.middleware.ts)', () => {
     it('chatMessageLimiter cho phép tối đa 20 request/phút và trả 429 ở request thứ 21', async () => {
       const { chatMessageLimiter } = await loadModule('../src/middlewares/rateLimit.middleware');
 
@@ -124,27 +124,8 @@ describe('Giai đoạn 1: Hạ tầng, Tiện ích dùng chung & Middleware Bả
       expect(blockedRes.body.success).toBe(false);
     });
 
-    it('tryOnLimiter cho phép tối đa 5 request/giờ và trả 429 ở request thứ 6', async () => {
-      const { tryOnLimiter } = await loadModule('../src/middlewares/rateLimit.middleware');
-
-      const testApp = express();
-      testApp.post('/test-tryon', tryOnLimiter, (_req, res) => {
-        res.status(200).json({ success: true });
-      });
-
-      const uniqueIp = '10.10.1.202';
-      for (let i = 0; i < 5; i++) {
-        const res = await request(testApp).post('/test-tryon').set('X-Forwarded-For', uniqueIp);
-        expect(res.status).toBe(200);
-      }
-
-      const blockedRes = await request(testApp).post('/test-tryon').set('X-Forwarded-For', uniqueIp);
-      expect(blockedRes.status).toBe(429);
-      expect(blockedRes.body.success).toBe(false);
-    });
-
     it('tách biệt hạn mức theo userId (user A vượt ngưỡng không khóa user B)', async () => {
-      const { tryOnLimiter } = await loadModule('../src/middlewares/rateLimit.middleware');
+      const { chatMessageLimiter } = await loadModule('../src/middlewares/rateLimit.middleware');
 
       const testApp = express();
       testApp.use((req, _res, next) => {
@@ -154,26 +135,26 @@ describe('Giai đoạn 1: Hạ tầng, Tiện ích dùng chung & Middleware Bả
         }
         next();
       });
-      testApp.post('/test-tryon-user', tryOnLimiter, (_req, res) => {
+      testApp.post('/test-chat-user', chatMessageLimiter, (_req, res) => {
         res.status(200).json({ success: true });
       });
 
-      for (let i = 0; i < 5; i++) {
+      for (let i = 0; i < 20; i++) {
         const res = await request(testApp)
-          .post('/test-tryon-user')
+          .post('/test-chat-user')
           .set('x-test-user-id', 'stage1-user-a')
           .set('X-Forwarded-For', '10.10.2.50');
         expect(res.status).toBe(200);
       }
 
       const userABlocked = await request(testApp)
-        .post('/test-tryon-user')
+        .post('/test-chat-user')
         .set('x-test-user-id', 'stage1-user-a')
         .set('X-Forwarded-For', '10.10.2.50');
       expect(userABlocked.status).toBe(429);
 
       const userBAllowed = await request(testApp)
-        .post('/test-tryon-user')
+        .post('/test-chat-user')
         .set('x-test-user-id', 'stage1-user-b')
         .set('X-Forwarded-For', '10.10.2.50');
       expect(userBAllowed.status).toBe(200);

@@ -1,7 +1,7 @@
 import { env } from '../config/env';
 import { ApiError } from './ApiError';
 
-export type ModelQuotaType = 'chat' | 'image';
+export type ModelQuotaType = 'chat';
 
 export interface ModelQuotaLimits {
   rpm: number;
@@ -25,11 +25,6 @@ export const MODEL_QUOTA_LIMITS: Record<ModelQuotaType, ModelQuotaLimits> = {
     tpm: env.GEMINI_CHAT_TPM_LIMIT, // 70% of 250,000 = 175,000
     rpd: env.GEMINI_CHAT_RPD_LIMIT, // 70% of 500 = 350
   },
-  image: {
-    rpm: env.GEMINI_IMAGE_RPM_LIMIT, // 70% of 3 = 2
-    tpm: env.GEMINI_IMAGE_TPM_LIMIT, // 70% of 10,000 = 7,000
-    rpd: env.GEMINI_IMAGE_RPD_LIMIT, // 70% of 10 = 7
-  },
 };
 
 function getDayKey(nowMs: number): string {
@@ -48,7 +43,6 @@ function createInitialState(nowMs: number): ModelQuotaState {
 
 const quotaStates: Record<ModelQuotaType, ModelQuotaState> = {
   chat: createInitialState(Date.now()),
-  image: createInitialState(Date.now()),
 };
 
 function syncWindows(model: ModelQuotaType, nowMs: number): ModelQuotaState {
@@ -74,13 +68,12 @@ export const modelQuotaGuard = {
     const limits = MODEL_QUOTA_LIMITS[model];
     const state = syncWindows(model, nowMs);
     const safeEstimate = Math.max(1, Math.round(estimatedTokens));
-    const modelLabel = model === 'chat' ? 'tư vấn AI' : 'ghép ảnh AI';
 
     if (state.rpdCount + 1 > limits.rpd) {
       throw new ApiError(
         429,
         'AI_QUOTA_EXCEEDED',
-        `Hệ thống ${modelLabel} đã đạt hạn mức an toàn trong ngày (${limits.rpd} lượt/ngày). Vui lòng thử lại vào ngày mai.`
+        `Hệ thống tư vấn AI đã đạt hạn mức an toàn trong ngày (${limits.rpd} lượt/ngày). Vui lòng thử lại vào ngày mai.`
       );
     }
 
@@ -88,7 +81,7 @@ export const modelQuotaGuard = {
       throw new ApiError(
         429,
         'AI_QUOTA_EXCEEDED',
-        `Hệ thống ${modelLabel} đang đạt ngưỡng tải theo phút (${limits.rpm} lượt/phút). Vui lòng thử lại sau 1 phút.`
+        `Hệ thống tư vấn AI đang đạt ngưỡng tải theo phút (${limits.rpm} lượt/phút). Vui lòng thử lại sau 1 phút.`
       );
     }
 
@@ -96,7 +89,7 @@ export const modelQuotaGuard = {
       throw new ApiError(
         429,
         'AI_QUOTA_EXCEEDED',
-        `Hệ thống ${modelLabel} đang đạt giới hạn token theo phút (${limits.tpm.toLocaleString('vi-VN')} TPM). Vui lòng thử lại sau 1 phút.`
+        `Hệ thống tư vấn AI đang đạt giới hạn token theo phút (${limits.tpm.toLocaleString('vi-VN')} TPM). Vui lòng thử lại sau 1 phút.`
       );
     }
 
@@ -133,6 +126,5 @@ export const modelQuotaGuard = {
       return;
     }
     quotaStates.chat = createInitialState(nowMs);
-    quotaStates.image = createInitialState(nowMs);
   },
 };

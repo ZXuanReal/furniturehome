@@ -59,10 +59,3 @@ export const chatMessageLimiter = createRateLimiter({
   maxRequests: 20,
   message: 'Bạn đã gửi quá nhiều tin nhắn tư vấn. Vui lòng thử lại sau 1 phút.',
 });
-
-export const tryOnLimiter = createRateLimiter({
-  prefix: 'chat_tryon',
-  windowMs: 60 * 60 * 1000,
-  maxRequests: 5,
-  message: 'Bạn đã vượt quá giới hạn 5 lượt dùng thử phòng bằng AI trong 1 giờ. Vui lòng quay lại sau.',
-});

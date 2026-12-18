@@ -22,12 +22,9 @@ import {
   type ChatHistoryItem,
   type ChatSessionSummary,
   type ChatSuggestedProduct,
-  OPEN_CHAT_TRYON_EVENT,
-  type OpenChatTryOnPayload,
 } from '@/lib/api/chat.api';
 import { cn, formatDate } from '@/lib/utils';
 import { ChatProductCard } from './ChatProductCard';
-import { RoomTryOnPanel } from './RoomTryOnPanel';
 
 interface StoredChatEntry {
   id: string;
@@ -133,7 +130,6 @@ function renderChatMarkdown(text: string): React.ReactNode {
 export const ChatWidget: React.FC = () => {
   const { user, isAuthenticated } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<'chat' | 'tryon'>('chat');
   const [historyOpen, setHistoryOpen] = useState(false);
   const [input, setInput] = useState('');
   const [isSending, setIsSending] = useState(false);
@@ -146,8 +142,6 @@ export const ChatWidget: React.FC = () => {
     loadGuestSessions()
   );
 
-  const [tryOnVariantId, setTryOnVariantId] = useState<string | null>(null);
-  const [tryOnProductLabel, setTryOnProductLabel] = useState<string | null>(null);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
 
   const fetchServerSessions = useCallback(async () => {
@@ -181,38 +175,18 @@ export const ChatWidget: React.FC = () => {
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, isOpen, activeTab, historyOpen]);
-
-  useEffect(() => {
-    const handleOpenTryOn = (event: Event) => {
-      const customEvent = event as CustomEvent<OpenChatTryOnPayload>;
-      if (customEvent.detail?.variantId) {
-        setTryOnVariantId(customEvent.detail.variantId);
-        setTryOnProductLabel(
-          customEvent.detail.variantLabel || customEvent.detail.productName || null
-        );
-      }
-      setHistoryOpen(false);
-      setActiveTab('tryon');
-      setIsOpen(true);
-    };
-
-    window.addEventListener(OPEN_CHAT_TRYON_EVENT, handleOpenTryOn);
-    return () => window.removeEventListener(OPEN_CHAT_TRYON_EVENT, handleOpenTryOn);
-  }, []);
+  }, [messages, isOpen, historyOpen]);
 
   const handleStartNewChat = () => {
     setActiveSessionId(null);
     setMessages([WELCOME_MESSAGE]);
     setHistoryOpen(false);
-    setActiveTab('chat');
   };
 
   const handleToggleHistory = async () => {
     const nextState = !historyOpen;
     setHistoryOpen(nextState);
     if (nextState) {
-      setActiveTab('chat');
       if (isAuthenticated) {
         await fetchServerSessions();
       } else {
@@ -312,13 +286,6 @@ export const ChatWidget: React.FC = () => {
     setActiveSessionId(sessionId);
   };
 
-  const handleSwitchToTryOn = (variantId: string, productName: string) => {
-    setTryOnVariantId(variantId);
-    setTryOnProductLabel(productName);
-    setHistoryOpen(false);
-    setActiveTab('tryon');
-  };
-
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = input.trim();
@@ -403,10 +370,10 @@ export const ChatWidget: React.FC = () => {
           className="flex items-center gap-2 rounded-full bg-[#333A32] px-4 py-3 text-sm font-medium text-white shadow-xl transition hover:scale-105 hover:bg-[#333A32]/95"
         >
           <MessageSquare className="h-5 w-5" />
-          <span className="hidden sm:inline">Tư vấn & Thử phòng AI</span>
+          <span className="hidden sm:inline">Tư vấn nội thất AI</span>
         </button>
       ) : (
-        <div className="flex h-[560px] w-[360px] sm:w-[400px] max-w-[calc(100vw-24px)] max-h-[calc(100vh-32px)] flex-col overflow-hidden rounded-3xl border border-wood/30 bg-[#F7F4EF] shadow-2xl">
+        <div className="flex h-[540px] w-[360px] sm:w-[400px] max-w-[calc(100vw-24px)] max-h-[calc(100vh-32px)] flex-col overflow-hidden rounded-3xl border border-wood/30 bg-[#F7F4EF] shadow-2xl">
           {/* Header */}
           <div className="flex items-center justify-between bg-[#333A32] px-4 py-3 text-white">
             <div className="flex items-center gap-2 min-w-0">
@@ -414,7 +381,7 @@ export const ChatWidget: React.FC = () => {
               <div className="min-w-0">
                 <h3 className="text-sm font-semibold leading-tight truncate">Trợ lý FurniHome AI</h3>
                 <p className="text-[11px] text-white/75 truncate">
-                  {isAuthenticated ? 'Lưu lịch sử theo tài khoản' : 'Tư vấn & Dùng thử vào phòng'}
+                  {isAuthenticated ? 'Lưu lịch sử theo tài khoản' : 'Tư vấn nội thất thông minh'}
                 </p>
               </div>
             </div>
@@ -453,50 +420,8 @@ export const ChatWidget: React.FC = () => {
             </div>
           </div>
 
-          {/* 2 Tabs */}
-          <div className="grid grid-cols-2 border-b border-wood/20 bg-white/80 p-1">
-            <button
-              type="button"
-              onClick={() => {
-                setHistoryOpen(false);
-                setActiveTab('chat');
-              }}
-              className={cn(
-                'flex items-center justify-center gap-1.5 rounded-2xl py-2 text-xs font-semibold transition',
-                activeTab === 'chat'
-                  ? 'bg-[#333A32] text-white shadow-sm'
-                  : 'text-brown hover:bg-beige/50'
-              )}
-            >
-              <MessageSquare className="h-3.5 w-3.5" />
-              Tư vấn sản phẩm
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setHistoryOpen(false);
-                setActiveTab('tryon');
-              }}
-              className={cn(
-                'flex items-center justify-center gap-1.5 rounded-2xl py-2 text-xs font-semibold transition',
-                activeTab === 'tryon'
-                  ? 'bg-[#333A32] text-white shadow-sm'
-                  : 'text-brown hover:bg-beige/50'
-              )}
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              Dùng thử vào phòng
-            </button>
-          </div>
-
-          {/* Tab Content */}
-          {activeTab === 'tryon' ? (
-            <RoomTryOnPanel
-              initialVariantId={tryOnVariantId}
-              initialProductLabel={tryOnProductLabel}
-              onCloseWidget={() => setIsOpen(false)}
-            />
-          ) : historyOpen ? (
+          {/* Content */}
+          {historyOpen ? (
             <div className="flex-1 overflow-y-auto p-3.5 space-y-2.5">
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-semibold text-ink">
@@ -602,7 +527,6 @@ export const ChatWidget: React.FC = () => {
                           <ChatProductCard
                             key={p.id}
                             product={p}
-                            onTryOn={handleSwitchToTryOn}
                             onNavigate={() => setIsOpen(false)}
                           />
                         ))}

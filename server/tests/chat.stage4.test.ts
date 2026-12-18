@@ -8,12 +8,7 @@ async function loadModule<T = Record<string, any>>(modulePath: string): Promise<
   return (await import(/* @vite-ignore */ modulePath)) as T;
 }
 
-const VALID_PNG_BUFFER = Buffer.from(
-  '89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000a49444154789c63000100000500010d0a2db40000000049454e44ae426082',
-  'hex'
-);
-
-describe('Giai đoạn 4: Kiểm thử Bảo mật & 6 Kịch bản Bắt buộc (Bước 4.5)', () => {
+describe('Giai đoạn 4: Kiểm thử Bảo mật Chatbot', () => {
   afterEach(() => {
     vi.restoreAllMocks();
   });
@@ -153,7 +148,7 @@ describe('Giai đoạn 4: Kiểm thử Bảo mật & 6 Kịch bản Bắt buộc
     expect(serialized).not.toContain('internalNote');
   });
 
-  it('Kịch bản 5: Vượt Rate Limit ở /chat/message (>20/phút) và /chat/try-on (>5/giờ) trả HTTP 429', async () => {
+  it('Kịch bản 5: Vượt Rate Limit ở /chat/message (>20/phút) trả HTTP 429', async () => {
     const chatServiceModule = await loadModule('../src/modules/chat/chat.service');
     vi.spyOn(chatServiceModule.chatService, 'handleMessage').mockResolvedValue({
       reply: 'Xin chào!',
@@ -176,91 +171,5 @@ describe('Giai đoạn 4: Kiểm thử Bảo mật & 6 Kịch bản Bắt buộc
       .set('X-Forwarded-For', msgIp)
       .send({ message: 'Xin chào lần 21' });
     expect(msgLimited.status).toBe(429);
-
-    const tryOnServiceModule = await loadModule('../src/modules/chat/tryon.service');
-    vi.spyOn(tryOnServiceModule.tryOnService, 'generateRoomTryOn').mockResolvedValue({
-      imageUrl: '/uploads/tryon/ok.webp',
-      variant: { id: '38', sku: 'OSLO-GRY-01' },
-      disclaimer: 'Minh họa tỷ lệ tương đối.',
-    });
-
-    const tryOnToken = signAccessToken({
-      userId: '499',
-      email: 'stage4-limit@furnihome.vn',
-      role: ROLES.CUSTOMER,
-    });
-
-    for (let i = 0; i < 5; i++) {
-      const okRes = await request(app)
-        .post('/api/v1/chat/try-on')
-        .set('Authorization', `Bearer ${tryOnToken}`)
-        .field('variantId', '38')
-        .attach('roomImage', VALID_PNG_BUFFER, {
-          filename: 'room.png',
-          contentType: 'image/png',
-        });
-      expect(okRes.status).toBe(200);
-    }
-
-    const tryOnLimited = await request(app)
-      .post('/api/v1/chat/try-on')
-      .set('Authorization', `Bearer ${tryOnToken}`)
-      .field('variantId', '38')
-      .attach('roomImage', VALID_PNG_BUFFER, {
-        filename: 'room.png',
-        contentType: 'image/png',
-      });
-    expect(tryOnLimited.status).toBe(429);
-  });
-
-  it('Kịch bản 6: Upload .exe hoặc > 5MB vào /try-on trả 422; TRYON_MODE=mock trả ảnh kết quả hợp lệ', async () => {
-    const token = signAccessToken({
-      userId: '406',
-      email: 'stage4-tryon@furnihome.vn',
-      role: ROLES.CUSTOMER,
-    });
-
-    const exeRes = await request(app)
-      .post('/api/v1/chat/try-on')
-      .set('Authorization', `Bearer ${token}`)
-      .field('variantId', '38')
-      .attach('roomImage', Buffer.from('MZ-bad-file'), {
-        filename: 'payload.exe',
-        contentType: 'application/x-msdownload',
-      });
-    expect(exeRes.status).toBe(422);
-
-    const bigBuffer = Buffer.alloc(5 * 1024 * 1024 + 512, 0xff);
-    const bigRes = await request(app)
-      .post('/api/v1/chat/try-on')
-      .set('Authorization', `Bearer ${token}`)
-      .field('variantId', '38')
-      .attach('roomImage', bigBuffer, {
-        filename: 'big-room.png',
-        contentType: 'image/png',
-      });
-    expect(bigRes.status).toBe(422);
-
-    const tryOnServiceModule = await loadModule('../src/modules/chat/tryon.service');
-    vi.spyOn(tryOnServiceModule.tryOnService, 'generateRoomTryOn').mockResolvedValue({
-      imageUrl: '/uploads/tryon/stage4-mock.webp',
-      variant: { id: '38', sku: 'OSLO-GRY-01' },
-      disclaimer: 'Hình ảnh mang tính minh họa.',
-    });
-
-    const okRes = await request(app)
-      .post('/api/v1/chat/try-on')
-      .set('Authorization', `Bearer ${token}`)
-      .field('variantId', '38')
-      .attach('roomImage', VALID_PNG_BUFFER, {
-        filename: 'room.png',
-        contentType: 'image/png',
-      });
-
-    expect(okRes.status).toBe(200);
-    expect(okRes.body.success).toBe(true);
-    expect(okRes.body.data.imageUrl).toBe('/uploads/tryon/stage4-mock.webp');
-    expect(okRes.body.data.variant).toBeDefined();
-    expect(okRes.body.data.disclaimer).toBeTruthy();
   });
 });

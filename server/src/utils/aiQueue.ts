@@ -77,9 +77,3 @@ export const chatAiQueue = createConcurrencyQueue({
   concurrency: env.GEMINI_CHAT_CONCURRENCY,
   maxQueueSize: env.GEMINI_QUEUE_MAX_SIZE,
 });
-
-export const imageAiQueue = createConcurrencyQueue({
-  name: 'gemini-image',
-  concurrency: env.GEMINI_IMAGE_CONCURRENCY,
-  maxQueueSize: env.GEMINI_QUEUE_MAX_SIZE,
-});

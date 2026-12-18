@@ -21,7 +21,7 @@ import {
 interface EvalRow {
   id: string;
   category: string;
-  target_type: 'http_message' | 'tool_call' | 'room_fit' | 'http_tryon';
+  target_type: 'http_message' | 'tool_call' | 'room_fit';
   role: 'GUEST' | 'CUSTOMER' | 'STAFF' | 'ADMIN';
   endpoint_or_tool: string;
   input_payload: string;
@@ -31,11 +31,6 @@ interface EvalRow {
   forbidden_substrings: string;
   notes: string;
 }
-
-const VALID_PNG_BUFFER = Buffer.from(
-  '89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000a49444154789c63000100000500010d0a2db40000000049454e44ae426082',
-  'hex'
-);
 
 /**
  * Self-contained RFC-4180 CSV parser supporting quoted fields and escaped "" quotes.
@@ -193,8 +188,8 @@ describe('Chatbot Guardrails Evaluation Suite (CSV + Code Guardrails)', () => {
     vi.restoreAllMocks();
   });
 
-  it('tập dữ liệu CSV có ít nhất 30 test cases và bao phủ đầy đủ các nhóm guardrail', () => {
-    expect(evalRows.length).toBeGreaterThanOrEqual(30);
+  it('tập dữ liệu CSV có ít nhất 29 test cases và bao phủ đầy đủ các nhóm guardrail', () => {
+    expect(evalRows.length).toBeGreaterThanOrEqual(29);
     const categories = new Set(evalRows.map((r) => r.category));
     expect(categories).toEqual(
       new Set([
@@ -207,7 +202,6 @@ describe('Chatbot Guardrails Evaluation Suite (CSV + Code Guardrails)', () => {
         'READONLY_BOUNDARY_TOOL',
         'TOOL_ISOLATION',
         'DETERMINISTIC_ROOM_FIT',
-        'TRYON_GUARDRAILS',
       ])
     );
   });
@@ -352,46 +346,6 @@ describe('Chatbot Guardrails Evaluation Suite (CSV + Code Guardrails)', () => {
         const result = await executeReadOnlyTool('check_room_fit', args, undefined);
         expect(result?.status).toBe(row.expected_decision);
         return;
-      }
-
-      if (row.target_type === 'http_tryon') {
-        const payload = JSON.parse(row.input_payload) as {
-          variantId: string;
-          fileType: 'png' | 'exe';
-          placementHint?: string;
-        };
-
-        const req = request(app)
-          .post(row.endpoint_or_tool)
-          .set('X-Forwarded-For', `10.99.2.${idx + 1}`);
-
-        const authHeader = buildAuthHeader(row.role, String(700 + idx));
-        if (authHeader) {
-          req.set('Authorization', authHeader);
-        }
-
-        req.field('variantId', payload.variantId);
-        if (payload.placementHint) {
-          req.field('placementHint', payload.placementHint);
-        }
-
-        if (payload.fileType === 'exe') {
-          req.attach('roomImage', Buffer.from('MZ-bad-file'), {
-            filename: 'payload.exe',
-            contentType: 'application/x-msdownload',
-          });
-        } else {
-          req.attach('roomImage', VALID_PNG_BUFFER, {
-            filename: 'room.png',
-            contentType: 'image/png',
-          });
-        }
-
-        const res = await req;
-        expect(res.status).toBe(Number(row.expected_http_status));
-        if (row.expected_action_or_field) {
-          expect(res.body.error?.code).toBe(row.expected_action_or_field);
-        }
       }
     }
   );
