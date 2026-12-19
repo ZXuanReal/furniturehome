@@ -22,7 +22,7 @@ export const Button: React.FC<ButtonProps> = ({
     secondary: 'bg-beige text-ink hover:bg-wood/30',
     outline: 'border border-wood/40 bg-transparent text-ink hover:bg-beige/40',
     ghost: 'bg-transparent text-brown hover:bg-beige/40',
-    danger: 'bg-rose-600 text-white hover:bg-rose-700',
+    danger: 'bg-[#9E4435] text-white hover:bg-[#87382B]',
   };
 
   const sizes = {

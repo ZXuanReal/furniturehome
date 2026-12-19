@@ -85,7 +85,7 @@ export const AdminCategoriesPage: React.FC = () => {
                     <td className="py-3 text-right">
                       <button
                         onClick={() => deleteMut.mutate(cat.id)}
-                        className="text-rose-600 hover:underline text-xs"
+                        className="text-[#9E4435] hover:underline text-xs"
                       >
                         <Trash2 className="h-4 w-4 inline" />
                       </button>
@@ -105,7 +105,7 @@ export const AdminCategoriesPage: React.FC = () => {
                       <td className="py-2.5 text-right">
                         <button
                           onClick={() => deleteMut.mutate(sub.id)}
-                          className="text-rose-600 hover:underline text-xs"
+                          className="text-[#9E4435] hover:underline text-xs"
                         >
                           <Trash2 className="h-4 w-4 inline" />
                         </button>

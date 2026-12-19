@@ -11,7 +11,6 @@ import {
   MessageSquare,
   Package,
   RotateCcw,
-  Settings,
   Store,
   Tag,
   TicketPercent,
@@ -55,14 +54,13 @@ export const AdminLayout: React.FC = () => {
         { to: '/admin/reviews', label: 'Kiểm duyệt đánh giá', icon: MessageSquare },
         { to: '/admin/users', label: 'Tài khoản khách hàng', icon: Users },
         { to: '/admin/employees', label: 'Nhân viên', icon: UserCog },
-        { to: '/admin/settings', label: 'Cấu hình cửa hàng', icon: Settings },
         { to: '/admin/activity-logs', label: 'Nhật ký hoạt động', icon: History },
       ],
     },
   ];
 
   return (
-    <div className="min-h-screen flex bg-[#F5F6F4] text-slate-900">
+    <div className="min-h-screen flex bg-[#F7F4EF] text-ink">
       <aside className="w-64 shrink-0 bg-sidebar text-stone-200 flex flex-col">
         <div className="flex h-16 items-center gap-3 border-b border-white/10 px-5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-wood text-white font-serif font-bold">
@@ -119,7 +117,7 @@ export const AdminLayout: React.FC = () => {
             <button
               onClick={() => void logout()}
               title="Đăng xuất"
-              className="rounded-lg p-1.5 text-stone-400 hover:bg-white/10 hover:text-rose-400"
+              className="rounded-lg p-1.5 text-stone-400 hover:bg-white/10 hover:text-[#D48A7E]"
             >
               <LogOut className="h-4 w-4" />
             </button>

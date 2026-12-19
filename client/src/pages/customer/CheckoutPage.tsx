@@ -142,7 +142,7 @@ export const CheckoutPage: React.FC = () => {
               step === s.num
                 ? 'border-olive bg-olive text-white'
                 : step > s.num
-                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                ? 'border-[#C8D6C6] bg-[#EDF2EC] text-[#2F4432]'
                 : 'border-beige bg-white text-muted'
             )}
           >
@@ -383,7 +383,7 @@ export const CheckoutPage: React.FC = () => {
               </span>
             </div>
             {discount > 0 && (
-              <div className="flex justify-between text-emerald-700 font-medium">
+              <div className="flex justify-between text-[#2F4432] font-medium">
                 <span>Giảm giá ({appliedCoupon?.code})</span>
                 <span className="tabular-nums">-{formatVND(discount)}</span>
               </div>

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Filter, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, Filter, RotateCcw, Search, SlidersHorizontal, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { catalogApi, productsApi, wishlistApi } from '@/features/api';
@@ -20,6 +20,8 @@ export const ProductsPage: React.FC = () => {
   const qc = useQueryClient();
 
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+  const [showAllMaterials, setShowAllMaterials] = useState(false);
+  const [showAllColors, setShowAllColors] = useState(false);
 
   const search = searchParams.get('search') || '';
   const category = searchParams.get('category') || '';
@@ -325,58 +327,125 @@ export const ProductsPage: React.FC = () => {
       )}
 
       {/* Material */}
-      {filterMeta?.materials && filterMeta.materials.length > 0 && (
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-brown mb-2">
-            Chất liệu
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {filterMeta.materials.map((m) => (
+      {filterMeta?.materials && filterMeta.materials.length > 0 && (() => {
+        const LIMIT = 6;
+        const all = filterMeta.materials;
+        const ordered =
+          material && all.includes(material) && !all.slice(0, LIMIT).includes(material)
+            ? [material, ...all.filter((m) => m !== material)]
+            : all;
+        const visible = showAllMaterials ? ordered : ordered.slice(0, LIMIT);
+        const hiddenCount = ordered.length - LIMIT;
+        return (
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-brown mb-2">
+              Chất liệu
+            </p>
+            <div
+              className={cn(
+                'flex flex-wrap gap-1.5',
+                showAllMaterials && 'max-h-44 overflow-y-auto pr-1 scrollbar-thin'
+              )}
+            >
+              {visible.map((m) => (
+                <button
+                  key={m}
+                  onClick={() => updateParam('material', material === m ? '' : m)}
+                  className={cn(
+                    'rounded-full border px-2.5 py-1 text-xs transition',
+                    material === m
+                      ? 'border-olive bg-olive text-white'
+                      : 'border-wood/30 bg-white text-ink hover:bg-beige/40'
+                  )}
+                >
+                  {m}
+                </button>
+              ))}
+            </div>
+            {hiddenCount > 0 && (
               <button
-                key={m}
-                onClick={() => updateParam('material', material === m ? '' : m)}
-                className={cn(
-                  'rounded-full border px-3 py-1 text-xs transition',
-                  material === m
-                    ? 'border-olive bg-olive text-white'
-                    : 'border-wood/30 bg-white text-ink hover:bg-beige/40'
-                )}
+                type="button"
+                onClick={() => setShowAllMaterials((v) => !v)}
+                className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-brown hover:text-olive transition"
               >
-                {m}
+                {showAllMaterials ? (
+                  <>
+                    <ChevronUp className="h-3.5 w-3.5" /> Thu gọn
+                  </>
+                ) : (
+                  <>
+                    <ChevronDown className="h-3.5 w-3.5" /> Xem thêm (+{hiddenCount})
+                  </>
+                )}
               </button>
-            ))}
+            )}
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Colors */}
-      {filterMeta?.colors && filterMeta.colors.length > 0 && (
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wider text-brown mb-2">
-            Màu sắc
-          </p>
-          <div className="flex flex-wrap gap-2">
-            {filterMeta.colors.map((c) => (
+      {filterMeta?.colors && filterMeta.colors.length > 0 && (() => {
+        const LIMIT = 8;
+        const all = filterMeta.colors;
+        const ordered =
+          color && all.some((c) => c.name === color) && !all.slice(0, LIMIT).some((c) => c.name === color)
+            ? [
+                all.find((c) => c.name === color)!,
+                ...all.filter((c) => c.name !== color),
+              ]
+            : all;
+        const visible = showAllColors ? ordered : ordered.slice(0, LIMIT);
+        const hiddenCount = ordered.length - LIMIT;
+        return (
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-brown mb-2">
+              Màu sắc
+            </p>
+            <div
+              className={cn(
+                'flex flex-wrap gap-1.5',
+                showAllColors && 'max-h-44 overflow-y-auto pr-1 scrollbar-thin'
+              )}
+            >
+              {visible.map((c) => (
+                <button
+                  key={c.name}
+                  onClick={() => updateParam('color', color === c.name ? '' : c.name)}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition',
+                    color === c.name
+                      ? 'border-olive bg-olive text-white'
+                      : 'border-wood/30 bg-white text-ink hover:bg-beige/40'
+                  )}
+                >
+                  <span
+                    className="h-3 w-3 rounded-full border border-black/15"
+                    style={{ backgroundColor: c.hex || '#D6CFC2' }}
+                  />
+                  {c.name}
+                </button>
+              ))}
+            </div>
+            {hiddenCount > 0 && (
               <button
-                key={c.name}
-                onClick={() => updateParam('color', color === c.name ? '' : c.name)}
-                className={cn(
-                  'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs transition',
-                  color === c.name
-                    ? 'border-olive bg-olive text-white'
-                    : 'border-wood/30 bg-white text-ink hover:bg-beige/40'
-                )}
+                type="button"
+                onClick={() => setShowAllColors((v) => !v)}
+                className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-brown hover:text-olive transition"
               >
-                <span
-                  className="h-3 w-3 rounded-full border border-black/15"
-                  style={{ backgroundColor: c.hex || '#D6CFC2' }}
-                />
-                {c.name}
+                {showAllColors ? (
+                  <>
+                    <ChevronUp className="h-3.5 w-3.5" /> Thu gọn
+                  </>
+                ) : (
+                  <>
+                    <ChevronDown className="h-3.5 w-3.5" /> Xem thêm (+{hiddenCount})
+                  </>
+                )}
               </button>
-            ))}
+            )}
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* Brands */}
       {brands && brands.length > 0 && (
@@ -458,7 +527,7 @@ export const ProductsPage: React.FC = () => {
             {activeFiltersCount > 0 && (
               <button
                 onClick={resetAllFilters}
-                className="inline-flex items-center gap-1 rounded-full border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100"
+                className="inline-flex items-center gap-1 rounded-full border border-[#E6C5BC] bg-[#FBF1EE] px-3 py-1.5 text-xs font-medium text-[#943B2E] hover:bg-[#F5E4DF]"
               >
                 <RotateCcw className="h-3 w-3" /> Xóa bộ lọc ({activeFiltersCount})
               </button>

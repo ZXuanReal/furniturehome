@@ -1,5 +1,6 @@
 # FurniHome – Nền tảng Thương mại Điện tử Nội thất
 
+Đóng gói bằng docker và deploy tại đường dẫn :
 > **Make Your Space Feel Like Home.**  
 > Đồ án xây dựng hệ thống thương mại điện tử chuyên biệt cho ngành nội thất gia đình gồm 3 phân hệ: **Customer Storefront**, **Staff Dashboard**, và **Admin Dashboard**.
 
