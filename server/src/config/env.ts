@@ -16,4 +16,12 @@ export const env = {
     process.env.JWT_REFRESH_SECRET || 'furnihome_dev_refresh_secret_change_me_in_prod_32chars',
   JWT_ACCESS_EXPIRES_IN: process.env.JWT_ACCESS_EXPIRES_IN || '15m',
   JWT_REFRESH_EXPIRES_IN: process.env.JWT_REFRESH_EXPIRES_IN || '7d',
+  GEMINI_API_KEY: process.env.GEMINI_API_KEY || '',
+  GEMINI_CHAT_MODEL: process.env.GEMINI_CHAT_MODEL || 'gemini-3.5-flash-lite',
+  // 70% Free Tier Google AI Studio safety caps
+  GEMINI_CHAT_RPM_LIMIT: Number(process.env.GEMINI_CHAT_RPM_LIMIT || 10),
+  GEMINI_CHAT_TPM_LIMIT: Number(process.env.GEMINI_CHAT_TPM_LIMIT || 175000),
+  GEMINI_CHAT_RPD_LIMIT: Number(process.env.GEMINI_CHAT_RPD_LIMIT || 350),
+  GEMINI_CHAT_CONCURRENCY: Number(process.env.GEMINI_CHAT_CONCURRENCY || 2),
+  GEMINI_QUEUE_MAX_SIZE: Number(process.env.GEMINI_QUEUE_MAX_SIZE || 20),
 };

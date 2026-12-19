@@ -136,4 +136,37 @@ export const couponService = {
   async delete(id: string) {
     return prisma.coupon.delete({ where: { id: BigInt(id) } });
   },
+
+  async listPublicActive() {
+    const now = new Date();
+    const coupons = await prisma.coupon.findMany({
+      where: {
+        isActive: true,
+        startAt: { lte: now },
+        endAt: { gte: now },
+      },
+      select: {
+        code: true,
+        discountType: true,
+        discountValue: true,
+        minOrderAmount: true,
+        maxDiscount: true,
+        usageLimit: true,
+        usedCount: true,
+        endAt: true,
+      },
+      orderBy: { endAt: 'asc' },
+    });
+
+    return coupons
+      .filter((c) => c.usageLimit === null || c.usedCount < c.usageLimit)
+      .map((c) => ({
+        code: c.code,
+        discountType: c.discountType,
+        discountValue: Number(c.discountValue),
+        minOrderAmount: Number(c.minOrderAmount),
+        maxDiscount: c.maxDiscount !== null ? Number(c.maxDiscount) : null,
+        endAt: c.endAt.toISOString(),
+      }));
+  },
 };

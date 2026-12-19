@@ -35,6 +35,7 @@ import {
 import { adminInventoryRouter } from './modules/inventory/inventory.routes';
 import staffRouter from './modules/staff/staff.routes';
 import { publicSettingsRouter, adminRouter } from './modules/admin/admin.routes';
+import chatRouter from './modules/chat/chat.routes';
 
 const app = express();
 
@@ -92,6 +93,7 @@ app.use('/api/v1/support-tickets', supportTicketRouter);
 app.use('/api/v1/returns', returnRouter);
 app.use('/api/v1/warranties', warrantyRouter);
 app.use('/api/v1/uploads', uploadRouter);
+app.use('/api/v1/chat', chatRouter);
 
 // Staff routes
 app.use('/api/v1/staff', staffRouter);
