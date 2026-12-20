@@ -4,6 +4,7 @@ import { seedExtra30Products } from './seed-extra-30';
 import { seedExpandCatalog } from './seed-expand-catalog';
 import { syncVerifiedImages } from './sync-verified-images';
 import { seedAccountsAndReviews } from './seed-accounts-reviews';
+import { repriceCatalog } from './reprice-catalog';
 
 const prisma = new PrismaClient();
 
@@ -1147,6 +1148,7 @@ async function main() {
   await seedExpandCatalog(prisma);
   await syncVerifiedImages(prisma);
   await seedAccountsAndReviews(prisma);
+  await repriceCatalog(prisma);
   console.log('FurniHome seed completed successfully!');
 }
 
