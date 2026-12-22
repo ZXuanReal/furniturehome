@@ -746,11 +746,19 @@ export const productService = {
     const pid = BigInt(id);
     const variants = await prisma.productVariant.findMany({ where: { productId: pid } });
     const variantIds = variants.map((v) => v.id);
-    const hasOrders =
-      variantIds.length > 0 &&
-      (await prisma.orderItem.count({ where: { variantId: { in: variantIds } } })) > 0;
+    const [orderItemCount, inventoryTxCount, inventoryReqCount] =
+      variantIds.length > 0
+        ? await Promise.all([
+            prisma.orderItem.count({ where: { variantId: { in: variantIds } } }),
+            prisma.inventoryTransaction.count({ where: { variantId: { in: variantIds } } }),
+            prisma.inventoryRequest.count({ where: { variantId: { in: variantIds } } }),
+          ])
+        : [0, 0, 0];
 
-    if (hasOrders) {
+    const hasOrders = orderItemCount > 0;
+    const hasInventoryHistory = inventoryTxCount > 0 || inventoryReqCount > 0;
+
+    if (hasOrders || hasInventoryHistory) {
       const archived = await prisma.product.update({
         where: { id: pid },
         data: { status: 'INACTIVE' },
@@ -760,9 +768,19 @@ export const productService = {
         action: 'ARCHIVE_PRODUCT',
         entityType: 'PRODUCT',
         entityId: pid,
+        newData: {
+          reason: hasOrders ? 'HAS_ORDERS' : 'HAS_INVENTORY_HISTORY',
+          orderItemCount,
+          inventoryTxCount,
+          inventoryReqCount,
+        },
       });
       clearProductDetailCache();
-      return { archived: true, product: archived };
+      return {
+        archived: true,
+        reason: hasOrders ? 'HAS_ORDERS' : 'HAS_INVENTORY_HISTORY',
+        product: archived,
+      };
     }
 
     await prisma.product.delete({ where: { id: pid } });

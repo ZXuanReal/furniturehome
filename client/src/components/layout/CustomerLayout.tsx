@@ -69,16 +69,20 @@ export const CustomerLayout: React.FC = () => {
 
       {/* Main Header */}
       <header className="sticky top-0 z-40 border-b border-beige/80 bg-ivory/95 backdrop-blur-md">
-        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-16 sm:h-20 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
           {/* Left: Mobile toggle + Logo */}
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="lg:hidden rounded-lg p-2 text-ink hover:bg-beige/50"
+              aria-label="Mở menu điều hướng"
+              className="lg:hidden rounded-lg p-1.5 sm:p-2 text-ink hover:bg-beige/50 shrink-0"
             >
               {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
-            <Link to="/" className="font-serif text-2xl tracking-wide text-ink font-semibold">
+            <Link
+              to="/"
+              className="font-serif text-xl sm:text-2xl tracking-wide text-ink font-semibold truncate"
+            >
               {settings?.storeName || 'FURNIHOME'}
             </Link>
           </div>
@@ -102,10 +106,10 @@ export const CustomerLayout: React.FC = () => {
           </nav>
 
           {/* Right: Search, Wishlist, Cart, Account */}
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-0.5 sm:gap-3 shrink-0">
             <button
               onClick={() => setSearchOpen(!searchOpen)}
-              className="rounded-full p-2 text-ink hover:bg-beige/60"
+              className="rounded-full p-1.5 sm:p-2 text-ink hover:bg-beige/60"
               title="Tìm kiếm"
             >
               <Search className="h-5 w-5" />
@@ -113,7 +117,7 @@ export const CustomerLayout: React.FC = () => {
 
             <Link
               to="/wishlist"
-              className="relative rounded-full p-2 text-ink hover:bg-beige/60"
+              className="relative rounded-full p-1.5 sm:p-2 text-ink hover:bg-beige/60"
               title="Yêu thích"
             >
               <Heart className="h-5 w-5" />
@@ -126,7 +130,7 @@ export const CustomerLayout: React.FC = () => {
 
             <Link
               to="/cart"
-              className="relative rounded-full p-2 text-ink hover:bg-beige/60"
+              className="relative rounded-full p-1.5 sm:p-2 text-ink hover:bg-beige/60"
               title="Giỏ hàng"
             >
               <ShoppingBag className="h-5 w-5" />
@@ -138,7 +142,7 @@ export const CustomerLayout: React.FC = () => {
             </Link>
 
             {isAuthenticated && user ? (
-              <div className="flex items-center gap-2 pl-2 border-l border-beige">
+              <div className="flex items-center gap-1 sm:gap-2 pl-1 sm:pl-2 border-l border-beige">
                 {user.role === 'ADMIN' && (
                   <Link
                     to="/admin"
@@ -157,7 +161,8 @@ export const CustomerLayout: React.FC = () => {
                 )}
                 <Link
                   to="/profile"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-beige/70 px-3 py-1.5 text-xs font-medium text-ink hover:bg-beige"
+                  aria-label="Hồ sơ cá nhân"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-beige/70 p-1.5 sm:px-3 sm:py-1.5 text-xs font-medium text-ink hover:bg-beige"
                 >
                   <User className="h-3.5 w-3.5" />
                   <span className="hidden md:inline max-w-[110px] truncate">{user.fullName}</span>
@@ -165,7 +170,7 @@ export const CustomerLayout: React.FC = () => {
                 <button
                   onClick={() => void logout()}
                   title="Đăng xuất"
-                  className="rounded-full p-2 text-brown hover:bg-beige/60"
+                  className="rounded-full p-1.5 sm:p-2 text-brown hover:bg-beige/60"
                 >
                   <LogOut className="h-4 w-4" />
                 </button>
@@ -173,9 +178,11 @@ export const CustomerLayout: React.FC = () => {
             ) : (
               <Link
                 to="/login"
-                className="ml-1 inline-flex items-center gap-1.5 rounded-full bg-olive px-4 py-2 text-xs font-medium text-white hover:bg-olive/90"
+                aria-label="Đăng nhập"
+                className="ml-0.5 sm:ml-1 inline-flex items-center gap-1.5 rounded-full bg-olive px-2.5 sm:px-4 py-1.5 sm:py-2 text-xs font-medium text-white hover:bg-olive/90 shrink-0"
               >
-                <User className="h-3.5 w-3.5" /> Đăng nhập
+                <User className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Đăng nhập</span>
               </Link>
             )}
           </div>
