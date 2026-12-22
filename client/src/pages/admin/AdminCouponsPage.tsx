@@ -95,7 +95,7 @@ export const AdminCouponsPage: React.FC = () => {
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <div className="rounded-xl bg-emerald-50 p-2 text-emerald-700">
+                  <div className="rounded-xl bg-[#EDF2EC] border border-[#C8D6C6] p-2 text-[#2F4432]">
                     <TicketPercent className="h-5 w-5" />
                   </div>
                   <span className="font-mono text-base font-bold text-ink">{c.code}</span>
@@ -138,7 +138,7 @@ export const AdminCouponsPage: React.FC = () => {
               <div className="flex justify-end">
                 <button
                   onClick={() => deleteMut.mutate(c.id)}
-                  className="inline-flex items-center gap-1 text-xs text-rose-600 hover:underline"
+                  className="inline-flex items-center gap-1 text-xs text-[#9E4435] hover:underline"
                 >
                   <Trash2 className="h-3.5 w-3.5" /> Xóa mã
                 </button>

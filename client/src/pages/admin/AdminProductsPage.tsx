@@ -317,7 +317,7 @@ export const AdminProductsPage: React.FC = () => {
                     </button>
                     <button
                       onClick={() => setDeleteTarget(p)}
-                      className="rounded-lg border border-rose-200 p-1.5 text-rose-600 hover:bg-rose-50"
+                      className="rounded-lg border border-[#E6C5BC] p-1.5 text-[#943B2E] hover:bg-[#FBF1EE]"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>

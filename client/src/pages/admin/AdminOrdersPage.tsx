@@ -87,13 +87,13 @@ export const AdminOrdersPage: React.FC = () => {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b border-stone-100 text-left text-xs uppercase text-muted">
-                <th className="py-3 pr-3">Mã đơn</th>
-                <th className="py-3 pr-3">Khách hàng</th>
-                <th className="py-3 pr-3">Tổng tiền</th>
-                <th className="py-3 pr-3">Thanh toán</th>
-                <th className="py-3 pr-3">Trạng thái</th>
-                <th className="py-3 pr-3">Ngày đặt</th>
-                <th className="py-3 text-right">Chuyển bước</th>
+                <th className="py-3 pr-3 whitespace-nowrap">Mã đơn</th>
+                <th className="py-3 pr-3 whitespace-nowrap">Khách hàng</th>
+                <th className="py-3 pr-3 whitespace-nowrap">Tổng tiền</th>
+                <th className="py-3 pr-3 whitespace-nowrap">Thanh toán</th>
+                <th className="py-3 pr-3 whitespace-nowrap">Trạng thái</th>
+                <th className="py-3 pr-3 whitespace-nowrap">Ngày đặt</th>
+                <th className="py-3 text-right whitespace-nowrap">Chuyển bước</th>
               </tr>
             </thead>
             <tbody>
@@ -101,22 +101,22 @@ export const AdminOrdersPage: React.FC = () => {
                 const nextOpts = NEXT_ORDER_STATUSES[o.orderStatus] ?? [];
                 return (
                   <tr key={o.id} className="border-b border-stone-100 last:border-0">
-                    <td className="py-3 pr-3 font-semibold">{o.orderCode}</td>
+                    <td className="py-3 pr-3 font-semibold whitespace-nowrap">{o.orderCode}</td>
                     <td className="py-3 pr-3">
-                      <p className="font-medium">{o.shippingRecipient}</p>
+                      <p className="font-medium whitespace-nowrap">{o.shippingRecipient}</p>
                       <p className="text-xs text-muted">{o.shippingPhone}</p>
                     </td>
-                    <td className="py-3 pr-3 font-semibold tabular-nums">
+                    <td className="py-3 pr-3 font-semibold tabular-nums whitespace-nowrap">
                       {formatVND(o.totalAmount)}
                     </td>
-                    <td className="py-3 pr-3">
+                    <td className="py-3 pr-3 whitespace-nowrap">
                       <StatusBadge status={o.paymentStatus} type="payment" />
                     </td>
-                    <td className="py-3 pr-3">
+                    <td className="py-3 pr-3 whitespace-nowrap">
                       <StatusBadge status={o.orderStatus} type="order" />
                     </td>
-                    <td className="py-3 pr-3 text-xs text-muted">{formatDate(o.createdAt)}</td>
-                    <td className="py-3 text-right">
+                    <td className="py-3 pr-3 text-xs text-muted whitespace-nowrap">{formatDate(o.createdAt)}</td>
+                    <td className="py-3 text-right whitespace-nowrap">
                       {nextOpts.length > 0 ? (
                         <select
                           defaultValue=""
