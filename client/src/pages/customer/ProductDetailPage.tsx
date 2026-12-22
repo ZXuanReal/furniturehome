@@ -6,13 +6,17 @@ import {
   Check,
   CheckCircle2,
   Heart,
+  MessageSquare,
   Minus,
   Plus,
+  Reply,
   Ruler,
   Scale,
+  Send,
   ShieldCheck,
   ShoppingBag,
   Star,
+  Trash2,
   Truck,
 } from 'lucide-react';
 import { toast } from 'sonner';
@@ -31,7 +35,7 @@ export const ProductDetailPage: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const qc = useQueryClient();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const { isInCompare, toggleCompare } = useCompare();
   const previewProduct = (location.state as { previewProduct?: ProductDTO } | null)?.previewProduct;
 
@@ -43,10 +47,55 @@ export const ProductDetailPage: React.FC = () => {
     placeholderData: previewProduct && previewProduct.slug === slug ? previewProduct : undefined,
   });
 
+  const [reviewStar, setReviewStar] = useState<number | undefined>(undefined);
+  const [reviewHasImage, setReviewHasImage] = useState(false);
+  const [reviewSort, setReviewSort] = useState<'newest' | 'highest' | 'lowest'>('newest');
+  const [reviewPage, setReviewPage] = useState(1);
+  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
+
+  const [commentInput, setCommentInput] = useState('');
+  const [replyingToId, setReplyingToId] = useState<string | null>(null);
+  const [replyInput, setReplyInput] = useState('');
+
   const { data: reviewsData } = useQuery({
-    queryKey: ['product-reviews', product?.id],
-    queryFn: () => productsApi.getReviews(product!.id),
+    queryKey: ['product-reviews', product?.id, reviewStar, reviewHasImage, reviewSort, reviewPage],
+    queryFn: () =>
+      productsApi.getReviews(product!.id, {
+        star: reviewStar,
+        hasImage: reviewHasImage ? true : undefined,
+        sort: reviewSort,
+        page: reviewPage,
+        limit: 5,
+      }),
     enabled: Boolean(product?.id),
+  });
+
+  const { data: commentsData } = useQuery({
+    queryKey: ['product-comments', product?.id],
+    queryFn: () => productsApi.getComments(product!.id, { page: 1, limit: 20 }),
+    enabled: Boolean(product?.id),
+  });
+
+  const postCommentMut = useMutation({
+    mutationFn: (payload: { content: string; parentId?: string | null }) =>
+      productsApi.postComment(product!.id, payload),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['product-comments', product?.id] });
+      setCommentInput('');
+      setReplyInput('');
+      setReplyingToId(null);
+      toast.success('Đã gửi bình luận');
+    },
+    onError: (err) => toast.error(getApiErrorMessage(err, 'Không thể gửi bình luận')),
+  });
+
+  const deleteCommentMut = useMutation({
+    mutationFn: (commentId: string) => productsApi.deleteComment(commentId),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['product-comments', product?.id] });
+      toast.success('Đã xóa bình luận');
+    },
+    onError: (err) => toast.error(getApiErrorMessage(err)),
   });
 
   const { data: wishlist } = useQuery({
@@ -609,9 +658,76 @@ export const ProductDetailPage: React.FC = () => {
           </div>
 
           <div className="lg:col-span-8 space-y-4">
+            {/* Filters & Sort */}
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-beige pb-3">
+              <div className="flex flex-wrap gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReviewStar(undefined);
+                    setReviewHasImage(false);
+                    setReviewPage(1);
+                  }}
+                  className={cn(
+                    'rounded-full px-3 py-1 text-xs font-medium border transition',
+                    reviewStar === undefined && !reviewHasImage
+                      ? 'bg-olive text-white border-olive'
+                      : 'border-beige text-muted hover:border-wood'
+                  )}
+                >
+                  Tất cả
+                </button>
+                {[5, 4, 3, 2, 1].map((st) => (
+                  <button
+                    key={st}
+                    type="button"
+                    onClick={() => {
+                      setReviewStar(st);
+                      setReviewPage(1);
+                    }}
+                    className={cn(
+                      'rounded-full px-3 py-1 text-xs font-medium border transition',
+                      reviewStar === st
+                        ? 'bg-olive text-white border-olive'
+                        : 'border-beige text-muted hover:border-wood'
+                    )}
+                  >
+                    {st}★
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReviewHasImage((prev) => !prev);
+                    setReviewPage(1);
+                  }}
+                  className={cn(
+                    'rounded-full px-3 py-1 text-xs font-medium border transition',
+                    reviewHasImage
+                      ? 'bg-amber-500 text-white border-amber-500'
+                      : 'border-beige text-muted hover:border-wood'
+                  )}
+                >
+                  Có hình ảnh
+                </button>
+              </div>
+              <select
+                value={reviewSort}
+                onChange={(e) => {
+                  setReviewSort(e.target.value as 'newest' | 'highest' | 'lowest');
+                  setReviewPage(1);
+                }}
+                className="rounded-xl border border-beige bg-ivory px-2.5 py-1 text-xs text-ink"
+              >
+                <option value="newest">Mới nhất</option>
+                <option value="highest">Sao cao nhất</option>
+                <option value="lowest">Sao thấp nhất</option>
+              </select>
+            </div>
+
             {!reviewsData?.items.length ? (
               <p className="text-sm text-muted">
-                Chưa có nhận xét nào cho sản phẩm này. Khách hàng sau khi nhận hàng thành công có thể gửi đánh giá trong trang chi tiết đơn hàng.
+                Chưa có nhận xét nào khớp bộ lọc. Khách hàng sau khi nhận hàng thành công có thể gửi đánh giá trong trang chi tiết đơn hàng.
               </p>
             ) : (
               reviewsData.items.map((rev) => (
@@ -632,18 +748,215 @@ export const ProductDetailPage: React.FC = () => {
                   </div>
                   {rev.comment && <p className="text-sm text-ink/90 mt-1">{rev.comment}</p>}
                   {rev.imageUrl && (
-                    <img
-                      src={resolveImageUrl(rev.imageUrl)}
-                      alt="Ảnh thực tế"
-                      className="mt-2 h-24 w-24 rounded-xl object-cover border border-beige"
-                    />
+                    <button
+                      type="button"
+                      onClick={() => setLightboxImage(resolveImageUrl(rev.imageUrl))}
+                      className="mt-2 block"
+                    >
+                      <img
+                        src={resolveImageUrl(rev.imageUrl)}
+                        alt="Ảnh thực tế"
+                        className="h-24 w-24 rounded-xl object-cover border border-beige hover:opacity-90 transition"
+                      />
+                    </button>
+                  )}
+                  {rev.staffReply && (
+                    <div className="mt-3 rounded-2xl bg-ivory border border-beige p-3 text-xs">
+                      <p className="font-semibold text-olive mb-0.5">
+                        Phản hồi từ FurniHome{rev.repliedByName ? ` (${rev.repliedByName})` : ''}
+                      </p>
+                      <p className="text-ink/90">{rev.staffReply}</p>
+                    </div>
                   )}
                 </div>
               ))
             )}
+
+            {reviewsData?.meta && reviewsData.meta.totalPages > 1 && (
+              <div className="flex items-center justify-end gap-2 pt-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={reviewPage <= 1}
+                  onClick={() => setReviewPage((p) => p - 1)}
+                >
+                  Trước
+                </Button>
+                <span className="text-xs text-muted">
+                  Trang {reviewPage} / {reviewsData.meta.totalPages}
+                </span>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={reviewPage >= reviewsData.meta.totalPages}
+                  onClick={() => setReviewPage((p) => p + 1)}
+                >
+                  Sau
+                </Button>
+              </div>
+            )}
           </div>
         </div>
       </section>
+
+      {/* Public Q&A / Product Comments */}
+      <section className="mt-12 rounded-3xl border border-beige bg-white p-6 sm:p-8 space-y-6">
+        <div className="flex items-center gap-2">
+          <MessageSquare className="h-5 w-5 text-olive" />
+          <h2 className="font-serif text-2xl text-ink">
+            Bình luận & Hỏi đáp ({commentsData?.meta?.total ?? commentsData?.items?.length ?? 0})
+          </h2>
+        </div>
+
+        {isAuthenticated ? (
+          <div className="flex gap-3">
+            <textarea
+              rows={2}
+              value={commentInput}
+              onChange={(e) => setCommentInput(e.target.value)}
+              placeholder="Đặt câu hỏi về kích thước, chất liệu, thời gian giao hàng..."
+              className="flex-1 rounded-2xl border border-wood/30 p-3 text-sm focus:border-olive focus:outline-none"
+            />
+            <Button
+              className="self-end"
+              disabled={commentInput.trim().length < 2}
+              loading={postCommentMut.isPending}
+              onClick={() => postCommentMut.mutate({ content: commentInput.trim() })}
+            >
+              <Send className="h-4 w-4" /> Gửi
+            </Button>
+          </div>
+        ) : (
+          <p className="text-xs text-muted">
+            Vui lòng{' '}
+            <Link to="/login" className="text-olive underline font-medium">
+              đăng nhập
+            </Link>{' '}
+            để gửi bình luận hoặc câu hỏi cho sản phẩm này.
+          </p>
+        )}
+
+        <div className="space-y-4">
+          {!commentsData?.items?.length ? (
+            <p className="text-sm text-muted">Chưa có bình luận nào. Hãy là người đầu tiên đặt câu hỏi!</p>
+          ) : (
+            commentsData.items.map((c) => {
+              const canDelete =
+                user && (user.id === c.userId || user.role === 'ADMIN' || user.role === 'STAFF');
+              return (
+                <div key={c.id} className="border-b border-beige/70 pb-4 last:border-0 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs">
+                      <span className="font-semibold text-ink text-sm">{c.userName}</span>
+                      {(c.userRole === 'ADMIN' || c.userRole === 'STAFF') && (
+                        <span className="rounded-full bg-olive/10 px-2 py-0.5 text-[10px] font-semibold text-olive">
+                          FurniHome
+                        </span>
+                      )}
+                      <span className="text-muted">{formatDate(c.createdAt, true)}</span>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {isAuthenticated && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setReplyingToId((prev) => (prev === c.id ? null : c.id))
+                          }
+                          className="inline-flex items-center gap-1 text-xs text-brown hover:text-ink"
+                        >
+                          <Reply className="h-3.5 w-3.5" /> Trả lời
+                        </button>
+                      )}
+                      {canDelete && (
+                        <button
+                          type="button"
+                          onClick={() => deleteCommentMut.mutate(c.id)}
+                          className="text-muted hover:text-rose-600"
+                          title="Xóa bình luận"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                  <p className="text-sm text-ink/90">{c.content}</p>
+
+                  {c.replies && c.replies.length > 0 && (
+                    <div className="ml-6 space-y-2 border-l-2 border-beige pl-4">
+                      {c.replies.map((rp) => {
+                        const canDelReply =
+                          user &&
+                          (user.id === rp.userId || user.role === 'ADMIN' || user.role === 'STAFF');
+                        return (
+                          <div key={rp.id} className="rounded-xl bg-ivory p-3 text-xs space-y-1">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-2">
+                                <span className="font-semibold text-ink">{rp.userName}</span>
+                                {(rp.userRole === 'ADMIN' || rp.userRole === 'STAFF') && (
+                                  <span className="rounded-full bg-olive/10 px-2 py-0.5 text-[10px] font-semibold text-olive">
+                                    FurniHome
+                                  </span>
+                                )}
+                                <span className="text-muted">{formatDate(rp.createdAt, true)}</span>
+                              </div>
+                              {canDelReply && (
+                                <button
+                                  type="button"
+                                  onClick={() => deleteCommentMut.mutate(rp.id)}
+                                  className="text-muted hover:text-rose-600"
+                                >
+                                  <Trash2 className="h-3 w-3" />
+                                </button>
+                              )}
+                            </div>
+                            <p className="text-sm text-ink/90">{rp.content}</p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+
+                  {replyingToId === c.id && (
+                    <div className="ml-6 flex gap-2 pt-1">
+                      <input
+                        type="text"
+                        value={replyInput}
+                        onChange={(e) => setReplyInput(e.target.value)}
+                        placeholder={`Trả lời ${c.userName}...`}
+                        className="flex-1 rounded-xl border border-wood/30 px-3 py-1.5 text-xs"
+                      />
+                      <Button
+                        size="sm"
+                        disabled={replyInput.trim().length < 2}
+                        loading={postCommentMut.isPending}
+                        onClick={() =>
+                          postCommentMut.mutate({ content: replyInput.trim(), parentId: c.id })
+                        }
+                      >
+                        Gửi
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              );
+            })
+          )}
+        </div>
+      </section>
+
+      {/* Review Image Lightbox */}
+      {lightboxImage && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+          onClick={() => setLightboxImage(null)}
+        >
+          <img
+            src={lightboxImage}
+            alt="Ảnh đánh giá phóng to"
+            className="max-h-[85vh] max-w-[90vw] rounded-2xl object-contain shadow-2xl"
+          />
+        </div>
+      )}
 
       {/* Coordinated Space Recommendations */}
       {product.coordinatedProducts && product.coordinatedProducts.length > 0 && (

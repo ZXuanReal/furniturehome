@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, CheckCircle2, RotateCcw, Shield, Star, XCircle } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, CreditCard, ImagePlus, QrCode, RotateCcw, Shield, Star, Trash2, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
 import { customerAccountApi, customerOrdersApi } from '@/features/api';
 import { getApiErrorMessage } from '@/lib/api/axios';
@@ -36,6 +36,8 @@ export const OrderDetailPage: React.FC = () => {
   } | null>(null);
   const [rating, setRating] = useState(5);
   const [comment, setComment] = useState('');
+  const [reviewImageUrl, setReviewImageUrl] = useState<string | null>(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
 
   // Return Modal
   const [returnOpen, setReturnOpen] = useState(false);
@@ -44,6 +46,26 @@ export const OrderDetailPage: React.FC = () => {
   // Warranty Modal
   const [warrantyItemId, setWarrantyItemId] = useState<string | null>(null);
   const [warrantyReason, setWarrantyReason] = useState('');
+  const [momoModalOpen, setMomoModalOpen] = useState(false);
+
+  const retryVNPayMut = useMutation({
+    mutationFn: () => customerOrdersApi.createVNPayUrl(order!.id),
+    onSuccess: ({ paymentUrl }) => {
+      window.location.href = paymentUrl;
+    },
+    onError: (err) => toast.error(getApiErrorMessage(err, 'Không thể tạo liên kết VNPay')),
+  });
+
+  const confirmMoMoSentMut = useMutation({
+    mutationFn: () =>
+      customerOrdersApi.confirmMoMoSent(order!.id, `FURNIHOME ${order!.orderCode}`),
+    onSuccess: () => {
+      setMomoModalOpen(false);
+      void qc.invalidateQueries({ queryKey: ['order-detail', id] });
+      toast.success('Đã gửi thông báo chuyển khoản — chờ nhân viên đối soát.');
+    },
+    onError: (err) => toast.error(getApiErrorMessage(err)),
+  });
 
   const cancelMut = useMutation({
     mutationFn: () => customerOrdersApi.cancel(id!, 'Khách hàng chủ động hủy đơn'),
@@ -62,15 +84,32 @@ export const OrderDetailPage: React.FC = () => {
         productId: reviewItem!.productId,
         rating,
         comment,
+        imageUrl: reviewImageUrl ?? undefined,
       }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['order-detail', id] });
       setReviewItem(null);
       setComment('');
+      setReviewImageUrl(null);
       toast.success('Cảm ơn bạn đã gửi đánh giá!');
     },
     onError: (err) => toast.error(getApiErrorMessage(err)),
   });
+
+  const handleReviewImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingImage(true);
+    try {
+      const res = await customerOrdersApi.uploadImage(file);
+      setReviewImageUrl(res.imageUrl);
+      toast.success('Đã tải ảnh đánh giá');
+    } catch (err) {
+      toast.error(getApiErrorMessage(err, 'Không thể tải ảnh lên'));
+    } finally {
+      setUploadingImage(false);
+    }
+  };
 
   const returnMut = useMutation({
     mutationFn: () =>
@@ -214,12 +253,12 @@ export const OrderDetailPage: React.FC = () => {
                   </p>
                   {isCompleted && (
                     <div className="flex gap-2 justify-end">
-                      {!item.review && (
+                      {!item.review ? (
                         <button
                           onClick={() =>
                             setReviewItem({
                               orderItemId: item.id,
-                              productId: item.variantId || '1',
+                              productId: item.productId || item.variantId || '1',
                               productName: item.productName,
                             })
                           }
@@ -227,6 +266,10 @@ export const OrderDetailPage: React.FC = () => {
                         >
                           <Star className="h-3 w-3" /> Đánh giá
                         </button>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11px] font-medium text-emerald-700">
+                          Đã đánh giá {item.review.rating}★
+                        </span>
                       )}
                       <button
                         onClick={() => setWarrantyItemId(item.id)}
@@ -274,6 +317,27 @@ export const OrderDetailPage: React.FC = () => {
             </div>
 
             <div className="pt-3 space-y-2">
+              {order.orderStatus !== 'CANCELLED' &&
+                (order.paymentStatus === 'PENDING' || order.paymentStatus === 'FAILED') && (
+                  <>
+                    <Button
+                      size="sm"
+                      className="w-full"
+                      loading={retryVNPayMut.isPending}
+                      onClick={() => retryVNPayMut.mutate()}
+                    >
+                      <CreditCard className="h-3.5 w-3.5" /> Thanh toán qua VNPay
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      className="w-full"
+                      onClick={() => setMomoModalOpen(true)}
+                    >
+                      <QrCode className="h-3.5 w-3.5" /> Xem mã QR MoMo
+                    </Button>
+                  </>
+                )}
               {canCancel && (
                 <Button
                   variant="danger"
@@ -342,8 +406,39 @@ export const OrderDetailPage: React.FC = () => {
             placeholder="Chia sẻ cảm nhận thực tế về chất liệu, màu sắc và kích thước..."
             className="w-full rounded-xl border border-wood/30 p-3 text-sm"
           />
+          <div className="space-y-2">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-wood/40 bg-ivory px-4 py-2 text-xs font-medium text-brown hover:bg-beige/40">
+              <ImagePlus className="h-4 w-4" />
+              {uploadingImage ? 'Đang tải ảnh...' : 'Thêm ảnh thực tế (tùy chọn)'}
+              <input
+                type="file"
+                accept="image/*"
+                className="hidden"
+                disabled={uploadingImage}
+                onChange={(e) => void handleReviewImageUpload(e)}
+              />
+            </label>
+            {reviewImageUrl && (
+              <div className="relative inline-block">
+                <img
+                  src={resolveImageUrl(reviewImageUrl)}
+                  alt="Ảnh xem trước"
+                  className="h-24 w-24 rounded-xl object-cover border border-beige"
+                />
+                <button
+                  type="button"
+                  onClick={() => setReviewImageUrl(null)}
+                  className="absolute -right-2 -top-2 rounded-full bg-rose-600 p-1 text-white shadow"
+                  title="Xóa ảnh"
+                >
+                  <Trash2 className="h-3 w-3" />
+                </button>
+              </div>
+            )}
+          </div>
           <Button
             className="w-full"
+            disabled={uploadingImage}
             loading={submitReviewMut.isPending}
             onClick={() => submitReviewMut.mutate()}
           >
@@ -394,6 +489,35 @@ export const OrderDetailPage: React.FC = () => {
             onClick={() => warrantyMut.mutate()}
           >
             Gửi yêu cầu bảo hành
+          </Button>
+        </div>
+      </Modal>
+      <Modal
+        open={momoModalOpen}
+        onClose={() => setMomoModalOpen(false)}
+        title="Thanh toán chuyển khoản MoMo QR"
+      >
+        <div className="text-center space-y-4">
+          <img
+            src="/images/momo-qr.jpg"
+            alt="Mã QR MoMo FurniHome"
+            className="mx-auto w-56 rounded-2xl border border-beige"
+          />
+          <div>
+            <p className="text-sm font-bold text-ink">PHAM NGOC CHAN VU</p>
+            <p className="text-xl font-bold text-olive tabular-nums">
+              {formatVND(order.totalAmount)}
+            </p>
+            <p className="text-xs font-mono text-brown mt-1">
+              Nội dung: FURNIHOME {order.orderCode}
+            </p>
+          </div>
+          <Button
+            className="w-full"
+            loading={confirmMoMoSentMut.isPending}
+            onClick={() => confirmMoMoSentMut.mutate()}
+          >
+            Tôi đã chuyển khoản
           </Button>
         </div>
       </Modal>

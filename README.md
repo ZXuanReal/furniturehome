@@ -52,6 +52,27 @@ npm run dev
 | **Staff** | `staff@furnihome.vn` | `Password123!` |
 | **Customer** | `customer@furnihome.vn` | `Password123!` |
 
+## 5. Cấu hình Thanh toán (VNPay Sandbox & MoMo QR)
+### Cách đăng ký tài khoản VNPay Sandbox
+1. Truy cập [https://sandbox.vnpayment.vn/devreg/](https://sandbox.vnpayment.vn/devreg/).
+2. Điền đầy đủ thông tin (Họ tên, Số điện thoại, **Email** và **Website**).
+   - *Mẹo:* Nếu gặp lỗi **"Email hoặc website đã được đăng ký"**, hãy đổi ô **Website** sang một tên miền
+riêng biệt chưa ai dùng (VD: `https://furnihome-yourname-2026.demo`) — ở môi trường Sandbox, ô này chỉ để định danh,
+khi chạy local vẫn redirect về `http://localhost:5173/payment/vnpay-return` bình thường.
+3. Nhấn **Đăng ký**, sau đó mở email (kiểm tra cả mục *Spam/Junk*) và bấm liên kết kích hoạt tài khoản.
+4. VNPay sẽ gửi email chứa **`vnp_TmnCode`**, **`vnp_HashSecret`** và **`vnp_Url`**. Sao chép các giá trị
+### Biến môi trường trong `server/.env`
+```env
+VNP_TMN_CODE=<ma-terminal-vnpay-sandbox>
+VNP_HASH_SECRET=<hash-secret-vnpay-sandbox>
+VNP_URL=https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html
+VNP_RETURN_URL=http://localhost:5173/payment/vnpay-return
+```
+> *Lưu ý:* Không commit giá trị thật của `VNP_TMN_CODE` và `VNP_HASH_SECRET` lên repository.
 
+### Tài khoản test trong gmail đăng ký.
+
+### Thanh toán MoMo QR
+- Ảnh mã QR được đặt tại `client/public/images/momo-qr.jpg` (đối soát thủ công bởi Staff/Admin tại `/staff/orders/:id`).
 ---
 

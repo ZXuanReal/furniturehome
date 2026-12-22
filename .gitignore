@@ -10,3 +10,5 @@ server/uploads/*
 client/src/lib/api/types/schema.d.ts
 .DS_Store
 Thumbs.db
+docs/
+*.tsbuildinfo

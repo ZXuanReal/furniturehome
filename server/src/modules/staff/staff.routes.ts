@@ -11,6 +11,7 @@ import { inventoryController } from '../inventory/inventory.controller';
 import { createInventoryRequestSchema } from '../inventory/inventory.validation';
 import { orderService } from '../orders/order.service';
 import { addOrderNoteSchema, updateOrderStatusSchema } from '../orders/order.validation';
+import { paymentService } from '../payments/payment.service';
 
 const router = Router();
 router.use(authenticate, authorize(ROLES.STAFF, ROLES.ADMIN));
@@ -112,6 +113,25 @@ router.post(
       String(req.params.id),
       req.body.internalNote,
       req.user!.userId
+    );
+    return sendSuccess(res, data);
+  })
+);
+
+router.patch(
+  '/orders/:id/verify-payment',
+  validate(
+    z.object({
+      approved: z.boolean(),
+      note: z.string().trim().max(500).optional(),
+    })
+  ),
+  asyncHandler(async (req: Request, res: Response) => {
+    const data = await paymentService.verifyMoMoPaymentByStaff(
+      String(req.params.id),
+      req.user!.userId,
+      req.body.approved,
+      req.body.note
     );
     return sendSuccess(res, data);
   })

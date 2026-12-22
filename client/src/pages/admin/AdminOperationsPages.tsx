@@ -9,9 +9,9 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { Eye, EyeOff, Lock, Plus, Star, Unlock } from 'lucide-react';
+import { Eye, EyeOff, Lock, MessageSquare, Plus, Star, Trash2, Unlock } from 'lucide-react';
 import { toast } from 'sonner';
-import { adminApi } from '@/features/api';
+import { adminApi, productsApi } from '@/features/api';
 import { getApiErrorMessage } from '@/lib/api/axios';
 import { Button } from '@/components/common/Button';
 import { Input } from '@/components/common/FormFields';
@@ -19,16 +19,30 @@ import { Modal } from '@/components/common/Modal';
 import { StatusBadge, TableSkeleton } from '@/components/common/Feedback';
 import { formatDate, formatVND } from '@/lib/utils';
 
-// 1. Reviews Moderation
+// 1. Reviews & Comments Moderation
 export const AdminReviewsPage: React.FC = () => {
   const qc = useQueryClient();
+  const [activeTab, setActiveTab] = useState<'reviews' | 'comments'>('reviews');
+  const [statusFilter, setStatusFilter] = useState<'ALL' | 'VISIBLE' | 'HIDDEN' | 'FLAGGED'>('ALL');
+  const [replyingReview, setReplyingReview] = useState<{ id: string; text: string } | null>(null);
+  const [replyingComment, setReplyingComment] = useState<{
+    id: string;
+    productId: string;
+    text: string;
+  } | null>(null);
+
   const { data: reviews, isLoading } = useQuery({
-    queryKey: ['admin-reviews'],
-    queryFn: adminApi.listReviews,
+    queryKey: ['admin-reviews', statusFilter],
+    queryFn: () => adminApi.listReviews(statusFilter),
+  });
+
+  const { data: comments, isLoading: loadingComments } = useQuery({
+    queryKey: ['admin-comments', statusFilter],
+    queryFn: () => adminApi.listAdminComments(statusFilter),
   });
 
   const modMut = useMutation({
-    mutationFn: ({ id, status }: { id: string; status: 'VISIBLE' | 'HIDDEN' }) =>
+    mutationFn: ({ id, status }: { id: string; status: 'VISIBLE' | 'HIDDEN' | 'FLAGGED' }) =>
       adminApi.moderateReview(id, status),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['admin-reviews'] });
@@ -36,51 +50,317 @@ export const AdminReviewsPage: React.FC = () => {
     },
   });
 
+  const replyMut = useMutation({
+    mutationFn: ({ id, reply }: { id: string; reply: string }) =>
+      adminApi.replyReview(id, reply),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['admin-reviews'] });
+      setReplyingReview(null);
+      toast.success('Đã gửi phản hồi của Shop');
+    },
+    onError: (err) => toast.error(getApiErrorMessage(err)),
+  });
+
+  const modCommentMut = useMutation({
+    mutationFn: ({ id, status }: { id: string; status: 'VISIBLE' | 'HIDDEN' | 'FLAGGED' }) =>
+      adminApi.moderateComment(id, status),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['admin-comments'] });
+      toast.success('Đã cập nhật trạng thái bình luận');
+    },
+    onError: (err) => toast.error(getApiErrorMessage(err)),
+  });
+
+  const replyCommentMut = useMutation({
+    mutationFn: ({
+      productId,
+      parentId,
+      content,
+    }: {
+      productId: string;
+      parentId: string;
+      content: string;
+    }) => productsApi.postComment(productId, { content, parentId }),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['admin-comments'] });
+      setReplyingComment(null);
+      toast.success('Đã trả lời bình luận');
+    },
+    onError: (err) => toast.error(getApiErrorMessage(err)),
+  });
+
+  const deleteCommentMut = useMutation({
+    mutationFn: (id: string) => productsApi.deleteComment(id),
+    onSuccess: () => {
+      void qc.invalidateQueries({ queryKey: ['admin-comments'] });
+      toast.success('Đã xóa bình luận');
+    },
+    onError: (err) => toast.error(getApiErrorMessage(err)),
+  });
+
   return (
     <div className="space-y-5">
-      <div>
-        <h2 className="text-2xl font-bold text-ink">Kiểm duyệt Đánh giá sản phẩm</h2>
-        <p className="text-xs text-muted">
-          Ẩn đánh giá vi phạm quy chuẩn cộng đồng (không ẩn chỉ vì điểm đánh giá thấp).
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="text-2xl font-bold text-ink">Kiểm duyệt Đánh giá & Bình luận</h2>
+          <p className="text-xs text-muted">
+            Quản lý đánh giá xác thực (sao) và bình luận / hỏi đáp công khai trên trang sản phẩm.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {(['ALL', 'VISIBLE', 'FLAGGED', 'HIDDEN'] as const).map((st) => (
+            <button
+              key={st}
+              type="button"
+              onClick={() => setStatusFilter(st)}
+              className={`rounded-full px-3.5 py-1 text-xs font-medium border transition ${
+                statusFilter === st
+                  ? 'bg-olive text-white border-olive'
+                  : 'bg-white border-stone-200 text-stone-600 hover:bg-stone-50'
+              }`}
+            >
+              {st === 'ALL'
+                ? 'Tất cả'
+                : st === 'VISIBLE'
+                ? 'Hiển thị'
+                : st === 'FLAGGED'
+                ? 'Gắn cờ'
+                : 'Đã ẩn'}
+            </button>
+          ))}
+        </div>
       </div>
-      {isLoading ? (
+
+      {/* Tabs: Reviews vs Comments */}
+      <div className="flex gap-2 border-b border-stone-200">
+        <button
+          type="button"
+          onClick={() => setActiveTab('reviews')}
+          className={`inline-flex items-center gap-1.5 border-b-2 px-4 py-2 text-sm font-medium transition ${
+            activeTab === 'reviews'
+              ? 'border-olive text-olive'
+              : 'border-transparent text-stone-500 hover:text-stone-800'
+          }`}
+        >
+          <Star className="h-4 w-4" /> Đánh giá sao ({reviews?.length ?? 0})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('comments')}
+          className={`inline-flex items-center gap-1.5 border-b-2 px-4 py-2 text-sm font-medium transition ${
+            activeTab === 'comments'
+              ? 'border-olive text-olive'
+              : 'border-transparent text-stone-500 hover:text-stone-800'
+          }`}
+        >
+          <MessageSquare className="h-4 w-4" /> Bình luận & Hỏi đáp ({comments?.length ?? 0})
+        </button>
+      </div>
+
+      {activeTab === 'reviews' ? (
+        isLoading ? (
+          <TableSkeleton rows={5} />
+        ) : !reviews?.length ? (
+          <div className="rounded-2xl border border-stone-200 bg-white p-8 text-center text-sm text-muted">
+            Chưa có đánh giá nào khớp bộ lọc.
+          </div>
+        ) : (
+          <div className="rounded-2xl border border-stone-200 bg-white p-4 space-y-3">
+            {reviews.map((r) => (
+              <div key={r.id} className="space-y-2 border-b border-stone-100 pb-3 last:border-0">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="space-y-1 max-w-2xl">
+                    <div className="flex items-center gap-2 text-xs">
+                      <span className="font-semibold text-ink">{r.user?.fullName}</span>
+                      <span className="text-muted">· {r.product?.name}</span>
+                      <span className="inline-flex items-center gap-0.5 text-[#B8863B] font-semibold">
+                        {r.rating} <Star className="h-3 w-3 fill-current" />
+                      </span>
+                      <StatusBadge status={r.status} type="generic" />
+                    </div>
+                    <p className="text-sm text-ink">{r.comment || 'Không có nhận xét'}</p>
+                    {r.staffReply && (
+                      <p className="rounded-lg bg-stone-50 px-3 py-1.5 text-xs text-stone-700">
+                        <span className="font-semibold text-olive">Phản hồi Shop: </span>
+                        {r.staffReply}
+                      </p>
+                    )}
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() =>
+                        setReplyingReview({ id: r.id, text: r.staffReply || '' })
+                      }
+                    >
+                      {r.staffReply ? 'Sửa phản hồi' : 'Phản hồi'}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() =>
+                        modMut.mutate({
+                          id: r.id,
+                          status: r.status === 'VISIBLE' ? 'HIDDEN' : 'VISIBLE',
+                        })
+                      }
+                    >
+                      {r.status === 'VISIBLE' ? (
+                        <>
+                          <EyeOff className="h-3.5 w-3.5" /> Ẩn đánh giá
+                        </>
+                      ) : (
+                        <>
+                          <Eye className="h-3.5 w-3.5" /> Hiện lại
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </div>
+                {replyingReview?.id === r.id && (
+                  <div className="flex gap-2 pt-1">
+                    <input
+                      type="text"
+                      value={replyingReview.text}
+                      onChange={(e) =>
+                        setReplyingReview({ id: r.id, text: e.target.value })
+                      }
+                      placeholder="Nhập nội dung phản hồi của FurniHome..."
+                      className="flex-1 rounded-xl border border-stone-200 px-3 py-1.5 text-xs"
+                    />
+                    <Button
+                      size="sm"
+                      loading={replyMut.isPending}
+                      disabled={!replyingReview.text.trim()}
+                      onClick={() =>
+                        replyMut.mutate({ id: r.id, reply: replyingReview.text.trim() })
+                      }
+                    >
+                      Lưu
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setReplyingReview(null)}
+                    >
+                      Hủy
+                    </Button>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )
+      ) : loadingComments ? (
         <TableSkeleton rows={5} />
+      ) : !comments?.length ? (
+        <div className="rounded-2xl border border-stone-200 bg-white p-8 text-center text-sm text-muted">
+          Chưa có bình luận nào khớp bộ lọc.
+        </div>
       ) : (
         <div className="rounded-2xl border border-stone-200 bg-white p-4 space-y-3">
-          {(reviews ?? []).map((r) => (
-            <div key={r.id} className="flex flex-wrap items-center justify-between gap-4 border-b border-stone-100 pb-3 last:border-0">
-              <div className="space-y-1 max-w-2xl">
-                <div className="flex items-center gap-2 text-xs">
-                  <span className="font-semibold text-ink">{r.user?.fullName}</span>
-                  <span className="text-muted">· {r.product?.name}</span>
-                  <span className="inline-flex items-center gap-0.5 text-[#B8863B] font-semibold">
-                    {r.rating} <Star className="h-3 w-3 fill-current" />
-                  </span>
-                  <StatusBadge status={r.status} type="generic" />
+          {comments.map((c) => (
+            <div key={c.id} className="space-y-2 border-b border-stone-100 pb-3 last:border-0">
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="space-y-1 max-w-2xl">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="font-semibold text-ink">{c.userName}</span>
+                    {(c.userRole === 'ADMIN' || c.userRole === 'STAFF') && (
+                      <span className="rounded-full bg-olive/10 px-2 py-0.5 text-[10px] font-semibold text-olive">
+                        FurniHome
+                      </span>
+                    )}
+                    <span className="text-muted">· {c.productName}</span>
+                    <span className="text-muted">{formatDate(c.createdAt, true)}</span>
+                    <StatusBadge status={c.status} type="generic" />
+                  </div>
+                  {c.parentContent && (
+                    <p className="text-[11px] italic text-stone-500">
+                      Trả lời bình luận: “{c.parentContent}”
+                    </p>
+                  )}
+                  <p className="text-sm text-ink">{c.content}</p>
                 </div>
-                <p className="text-sm text-ink">{r.comment || 'Không có nhận xét'}</p>
+                <div className="flex gap-2">
+                  {!c.parentId && (
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={() =>
+                        setReplyingComment({ id: c.id, productId: c.productId, text: '' })
+                      }
+                    >
+                      Trả lời
+                    </Button>
+                  )}
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() =>
+                      modCommentMut.mutate({
+                        id: c.id,
+                        status: c.status === 'VISIBLE' ? 'HIDDEN' : 'VISIBLE',
+                      })
+                    }
+                  >
+                    {c.status === 'VISIBLE' ? (
+                      <>
+                        <EyeOff className="h-3.5 w-3.5" /> Ẩn
+                      </>
+                    ) : (
+                      <>
+                        <Eye className="h-3.5 w-3.5" /> Hiện lại
+                      </>
+                    )}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => deleteCommentMut.mutate(c.id)}
+                  >
+                    <Trash2 className="h-3.5 w-3.5 text-rose-600" />
+                  </Button>
+                </div>
               </div>
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() =>
-                  modMut.mutate({
-                    id: r.id,
-                    status: r.status === 'VISIBLE' ? 'HIDDEN' : 'VISIBLE',
-                  })
-                }
-              >
-                {r.status === 'VISIBLE' ? (
-                  <>
-                    <EyeOff className="h-3.5 w-3.5" /> Ẩn đánh giá
-                  </>
-                ) : (
-                  <>
-                    <Eye className="h-3.5 w-3.5" /> Hiện lại
-                  </>
-                )}
-              </Button>
+              {replyingComment?.id === c.id && (
+                <div className="flex gap-2 pt-1">
+                  <input
+                    type="text"
+                    value={replyingComment.text}
+                    onChange={(e) =>
+                      setReplyingComment({
+                        id: c.id,
+                        productId: c.productId,
+                        text: e.target.value,
+                      })
+                    }
+                    placeholder={`Trả lời ${c.userName}...`}
+                    className="flex-1 rounded-xl border border-stone-200 px-3 py-1.5 text-xs"
+                  />
+                  <Button
+                    size="sm"
+                    loading={replyCommentMut.isPending}
+                    disabled={replyingComment.text.trim().length < 2}
+                    onClick={() =>
+                      replyCommentMut.mutate({
+                        productId: c.productId,
+                        parentId: c.id,
+                        content: replyingComment.text.trim(),
+                      })
+                    }
+                  >
+                    Gửi
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setReplyingComment(null)}
+                  >
+                    Hủy
+                  </Button>
+                </div>
+              )}
             </div>
           ))}
         </div>

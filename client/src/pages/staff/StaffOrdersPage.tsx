@@ -173,6 +173,20 @@ export const StaffOrderDetailPage: React.FC = () => {
     onError: (err) => toast.error(getApiErrorMessage(err)),
   });
 
+  const verifyPaymentMut = useMutation({
+    mutationFn: (approved: boolean) => staffApi.verifyOrderPayment(id!, approved),
+    onSuccess: (_, approved) => {
+      void qc.invalidateQueries({ queryKey: ['staff-order-detail', id] });
+      void qc.invalidateQueries({ queryKey: ['staff-orders'] });
+      toast.success(
+        approved
+          ? 'Đã xác nhận nhận được thanh toán'
+          : 'Đã đánh dấu thanh toán thất bại'
+      );
+    },
+    onError: (err) => toast.error(getApiErrorMessage(err)),
+  });
+
   if (isLoading) return <TableSkeleton rows={6} />;
   if (isError || !order) return <ErrorState onRetry={() => void refetch()} />;
 
@@ -197,6 +211,38 @@ export const StaffOrderDetailPage: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* MoMo QR Payment Verification */}
+      {order.paymentMethod === 'MOMO_QR' &&
+        order.paymentStatus !== 'PAID' &&
+        order.orderStatus !== 'CANCELLED' && (
+          <div className="rounded-2xl border border-sky-200 bg-sky-50/60 p-5 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h3 className="text-sm font-semibold text-sky-900">Đối soát thanh toán MoMo QR</h3>
+              <p className="text-xs text-sky-800 mt-0.5">
+                Kiểm tra sao kê số tiền {formatVND(order.totalAmount)} với nội dung{' '}
+                <span className="font-mono font-semibold">FURNIHOME {order.orderCode}</span>.
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                loading={verifyPaymentMut.isPending}
+                onClick={() => verifyPaymentMut.mutate(false)}
+              >
+                Chưa nhận được tiền
+              </Button>
+              <Button
+                size="sm"
+                loading={verifyPaymentMut.isPending}
+                onClick={() => verifyPaymentMut.mutate(true)}
+              >
+                Xác nhận đã nhận tiền
+              </Button>
+            </div>
+          </div>
+        )}
 
       {/* Transition Actions */}
       {nextOptions.length > 0 && (
