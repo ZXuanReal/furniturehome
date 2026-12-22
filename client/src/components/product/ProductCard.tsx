@@ -100,6 +100,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({
                 slug: product.slug,
                 imageUrl: primaryImage,
                 minPrice,
+                categoryId: product.category?.id ?? null,
+                categoryName: product.category?.name ?? null,
+                categorySlug: product.category?.slug ?? null,
               })
             }
             title="So sánh sản phẩm"

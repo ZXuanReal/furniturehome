@@ -133,10 +133,10 @@ export const ProductsPage: React.FC = () => {
 
   const priceRanges = [
     { label: 'Tất cả mức giá', min: '', max: '' },
-    { label: 'Dưới 5 triệu', min: '', max: '5000000' },
-    { label: '5 – 10 triệu', min: '5000000', max: '10000000' },
-    { label: '10 – 20 triệu', min: '10000000', max: '20000000' },
-    { label: 'Trên 20 triệu', min: '20000000', max: '' },
+    { label: 'Dưới 1 triệu', min: '', max: '1000000' },
+    { label: '1 – 2 triệu', min: '1000000', max: '2000000' },
+    { label: '2 – 3.5 triệu', min: '2000000', max: '3500000' },
+    { label: '3.5 – 5 triệu', min: '3500000', max: '5000000' },
   ];
 
   const activeFiltersCount = [
