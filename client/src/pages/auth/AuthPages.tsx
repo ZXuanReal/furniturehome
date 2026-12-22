@@ -8,6 +8,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { getApiErrorMessage } from '@/lib/api/axios';
 import { Button } from '@/components/common/Button';
 import { Input } from '@/components/common/FormFields';
+import { SeoHead } from '@/components/common/SeoHead';
 
 const loginSchema = z.object({
   email: z.string().email('Email không đúng định dạng'),
@@ -54,6 +55,11 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="min-h-[82vh] flex items-center justify-center px-4 py-12">
+      <SeoHead
+        title="Đăng nhập — FurniHome"
+        description="Đăng nhập tài khoản FurniHome để quản lý giỏ hàng, đơn hàng và không gian làm việc."
+        noindex
+      />
       <div className="w-full max-w-md rounded-3xl border border-beige bg-white p-8 shadow-soft">
         <div className="text-center mb-7">
           <p className="text-xs uppercase tracking-widest text-brown mb-1">FurniHome</p>
@@ -155,6 +161,11 @@ export const RegisterPage: React.FC = () => {
 
   return (
     <div className="min-h-[82vh] flex items-center justify-center px-4 py-12">
+      <SeoHead
+        title="Đăng ký tài khoản — FurniHome"
+        description="Tạo tài khoản FurniHome để lưu sản phẩm yêu thích, địa chỉ giao hàng và theo dõi đơn hàng."
+        noindex
+      />
       <div className="w-full max-w-md rounded-3xl border border-beige bg-white p-8 shadow-soft">
         <div className="text-center mb-7">
           <p className="text-xs uppercase tracking-widest text-brown mb-1">FurniHome</p>

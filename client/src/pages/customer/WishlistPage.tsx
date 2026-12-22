@@ -7,6 +7,7 @@ import { cartApi, wishlistApi } from '@/features/api';
 import { getApiErrorMessage } from '@/lib/api/axios';
 import { Button } from '@/components/common/Button';
 import { EmptyState, ErrorState, ProductGridSkeleton } from '@/components/common/Feedback';
+import { SeoHead } from '@/components/common/SeoHead';
 import { formatVND, resolveImageUrl } from '@/lib/utils';
 
 export const WishlistPage: React.FC = () => {
@@ -36,6 +37,11 @@ export const WishlistPage: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <SeoHead
+        title="Danh sách yêu thích — FurniHome"
+        description="Các mẫu nội thất bạn đã lưu tại FurniHome."
+        noindex
+      />
       <div className="mb-8">
         <p className="text-xs uppercase tracking-widest text-brown mb-1">Bộ sưu tập cá nhân</p>
         <h1 className="font-serif text-3xl text-ink">Sản phẩm yêu thích</h1>

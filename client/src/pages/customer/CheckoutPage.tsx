@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import React, { useState, useEffect, useMemo } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, Copy, CreditCard, MapPin, QrCode, Truck } from 'lucide-react';
 import { toast } from 'sonner';
@@ -9,16 +9,42 @@ import { Button } from '@/components/common/Button';
 import { Input } from '@/components/common/FormFields';
 import { Modal } from '@/components/common/Modal';
 import { EmptyState } from '@/components/common/Feedback';
+import { SeoHead } from '@/components/common/SeoHead';
+import { SELECTED_CART_STORAGE_KEY } from '@/pages/customer/CartPage';
 import { cn, formatVND } from '@/lib/utils';
 
 export const CheckoutPage: React.FC = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const qc = useQueryClient();
 
   const { data: cart, isLoading: loadingCart } = useQuery({
     queryKey: ['cart'],
     queryFn: cartApi.get,
   });
+
+  const selectedItemIds = useMemo<string[] | null>(() => {
+    const stateIds = (location.state as { selectedItemIds?: string[] } | null)?.selectedItemIds;
+    if (Array.isArray(stateIds) && stateIds.length > 0) return stateIds;
+    try {
+      const raw = sessionStorage.getItem(SELECTED_CART_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : null;
+    } catch {
+      return null;
+    }
+  }, [location.state]);
+
+  const checkoutItems = useMemo(() => {
+    const allItems = cart?.items ?? [];
+    if (selectedItemIds && selectedItemIds.length > 0) {
+      return allItems.filter((item) => selectedItemIds.includes(item.id));
+    }
+    return allItems;
+  }, [cart, selectedItemIds]);
+
+  const subtotal = checkoutItems.reduce((sum, item) => sum + item.lineTotal, 0);
 
   const { data: addresses } = useQuery({
     queryKey: ['addresses'],
@@ -53,7 +79,7 @@ export const CheckoutPage: React.FC = () => {
   }, [addresses, selectedAddressId]);
 
   const validateCouponMut = useMutation({
-    mutationFn: () => customerOrdersApi.validateCoupon(couponInput, cart?.subtotal ?? 0),
+    mutationFn: () => customerOrdersApi.validateCoupon(couponInput, subtotal),
     onSuccess: (res) => {
       setAppliedCoupon({ code: res.coupon.code, discountAmount: res.discountAmount });
       toast.success(`Áp dụng mã ${res.coupon.code}: giảm ${formatVND(res.discountAmount)}`);
@@ -75,8 +101,17 @@ export const CheckoutPage: React.FC = () => {
         couponCode: appliedCoupon?.code ?? null,
         shippingFee,
         note: note || null,
+        cartItemIds:
+          selectedItemIds && selectedItemIds.length > 0
+            ? checkoutItems.map((i) => i.id)
+            : undefined,
       }),
     onSuccess: async (order) => {
+      try {
+        sessionStorage.removeItem(SELECTED_CART_STORAGE_KEY);
+      } catch {
+        // ignore storage errors
+      }
       void qc.invalidateQueries({ queryKey: ['cart'] });
       void qc.invalidateQueries({ queryKey: ['my-orders'] });
       if (paymentMethod === 'VNPAY') {
@@ -110,20 +145,20 @@ export const CheckoutPage: React.FC = () => {
     onError: (err) => toast.error(getApiErrorMessage(err)),
   });
 
-  if (!loadingCart && (!cart || cart.items.length === 0) && !momoOrderId) {
+  if (!loadingCart && checkoutItems.length === 0 && !momoOrderId) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-12">
         <EmptyState
-          title="Chưa có sản phẩm để thanh toán"
+          title="Chưa có sản phẩm được chọn để thanh toán"
+          description="Hãy quay lại giỏ hàng và tích chọn các sản phẩm bạn muốn đặt mua."
           action={
-            <Button onClick={() => navigate('/products')}>Quay lại mua sắm</Button>
+            <Button onClick={() => navigate('/cart')}>Quay lại giỏ hàng</Button>
           }
         />
       </div>
     );
   }
 
-  const subtotal = cart?.subtotal ?? 0;
   const baseShipping = subtotal >= 5000000 ? 0 : 150000;
   const shippingFee = deliveryMethod === 'WHITE_GLOVE' ? baseShipping + 200000 : baseShipping;
   const discount = appliedCoupon?.discountAmount ?? 0;
@@ -131,6 +166,11 @@ export const CheckoutPage: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <SeoHead
+        title="Thanh toán — FurniHome"
+        description="Hoàn tất thông tin giao hàng và thanh toán đơn nội thất tại FurniHome."
+        noindex
+      />
       <h1 className="font-serif text-3xl text-ink mb-6">Thanh toán đơn hàng</h1>
 
       {/* 3-Step Indicator */}
@@ -380,7 +420,7 @@ export const CheckoutPage: React.FC = () => {
         <div className="lg:col-span-4 rounded-3xl border border-beige bg-white p-6 shadow-card space-y-4 sticky top-24">
           <h3 className="font-serif text-lg text-ink">Chi tiết đơn hàng</h3>
           <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
-            {(cart?.items ?? []).map((item) => (
+            {checkoutItems.map((item) => (
               <div key={item.id} className="flex justify-between gap-2 text-xs">
                 <div className="min-w-0">
                   <p className="font-medium text-ink truncate">{item.productName}</p>

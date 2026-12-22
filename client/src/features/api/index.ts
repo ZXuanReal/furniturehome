@@ -151,6 +151,7 @@ export const customerOrdersApi = {
     couponCode?: string | null;
     shippingFee?: number;
     note?: string | null;
+    cartItemIds?: string[];
   }) =>
     apiClient.post<ApiSuccessResponse<OrderDTO>>(ENDPOINTS.CUSTOMER.ORDERS, body).then((r) => r.data.data),
   createVNPayUrl: (orderId: string) =>

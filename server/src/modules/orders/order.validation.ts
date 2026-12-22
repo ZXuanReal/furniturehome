@@ -9,6 +9,7 @@ export const createOrderSchema = z.object({
   couponCode: z.string().trim().nullable().optional(),
   shippingFee: z.coerce.number().min(0).optional(),
   note: z.string().nullable().optional(),
+  cartItemIds: z.array(z.string().regex(/^\d+$/)).optional(),
 });
 
 export const updateOrderStatusSchema = z.object({

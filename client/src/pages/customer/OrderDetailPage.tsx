@@ -8,6 +8,7 @@ import { getApiErrorMessage } from '@/lib/api/axios';
 import { Button } from '@/components/common/Button';
 import { Modal } from '@/components/common/Modal';
 import { ErrorState, StatusBadge, TableSkeleton } from '@/components/common/Feedback';
+import { SeoHead } from '@/components/common/SeoHead';
 import { cn, formatDate, formatVND, ORDER_STATUS_META, resolveImageUrl } from '@/lib/utils';
 
 const TIMELINE_STEPS = [
@@ -159,6 +160,11 @@ export const OrderDetailPage: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8 space-y-6">
+      <SeoHead
+        title={`Đơn hàng ${order.orderCode} — FurniHome`}
+        description="Theo dõi chi tiết và trạng thái đơn hàng tại FurniHome."
+        noindex
+      />
       <div>
         <Link
           to="/profile"

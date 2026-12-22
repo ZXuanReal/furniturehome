@@ -27,6 +27,7 @@ import { getApiErrorMessage } from '@/lib/api/axios';
 import type { ProductDTO } from '@/lib/api/types';
 import { Button } from '@/components/common/Button';
 import { ErrorState } from '@/components/common/Feedback';
+import { SeoHead, truncateDescription } from '@/components/common/SeoHead';
 import { ProductCard } from '@/components/product/ProductCard';
 import { cn, formatDate, formatVND, resolveImageUrl } from '@/lib/utils';
 
@@ -212,9 +213,36 @@ export const ProductDetailPage: React.FC = () => {
     ((prodW <= rw && prodD <= rl) || (prodW <= rl && prodD <= rw));
 
   const specsEntries = Object.entries((product.specifications as Record<string, string>) ?? {});
+  const seoPrice = Number(activeVariant?.price ?? product.minPrice ?? 0);
+  const seoFallbackDesc = [
+    product.name,
+    seoPrice > 0 ? `giá từ ${formatVND(seoPrice)}` : '',
+    activeVariant?.widthCm && activeVariant?.depthCm && activeVariant?.heightCm
+      ? `kích thước ${activeVariant.widthCm}×${activeVariant.depthCm}×${activeVariant.heightCm} cm`
+      : '',
+    `bảo hành ${product.warrantyMonths} tháng tại FurniHome.`,
+  ]
+    .filter(Boolean)
+    .join(', ');
+  const seoDescription = product.description?.trim()
+    ? truncateDescription(product.description, 158)
+    : truncateDescription(seoFallbackDesc, 158);
+  const seoImage = resolveImageUrl(activeImage || images[0]?.imageUrl);
+  const seoUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}/products/${product.slug}`
+      : `http://localhost:5173/products/${product.slug}`;
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+      <SeoHead
+        title={`${product.name} — FurniHome`}
+        description={seoDescription}
+        image={seoImage}
+        url={seoUrl}
+        type="product"
+        priceAmount={seoPrice > 0 ? seoPrice : undefined}
+      />
       {/* Breadcrumb */}
       <nav className="mb-6 flex items-center gap-2 text-xs text-muted">
         <Link to="/" className="hover:text-ink">Trang chủ</Link>

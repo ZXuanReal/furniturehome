@@ -16,6 +16,7 @@ import { productsApi } from '@/features/api';
 import { getApiErrorMessage } from '@/lib/api/axios';
 import { analyzeComparedProducts } from '@/lib/compareUtils';
 import { EmptyState, ErrorState, TableSkeleton } from '@/components/common/Feedback';
+import { SeoHead } from '@/components/common/SeoHead';
 import { cn, formatVND, resolveImageUrl } from '@/lib/utils';
 
 export const ComparePage: React.FC = () => {
@@ -39,9 +40,16 @@ export const ComparePage: React.FC = () => {
     [products]
   );
 
+  const compareSeoTitle = activeGroupLabel
+    ? `So sánh ${activeGroupLabel} (${items.length}/3) — FurniHome`
+    : 'So sánh sản phẩm nội thất cùng loại — FurniHome';
+  const compareSeoDesc =
+    'Đối chiếu 2–3 sản phẩm nội thất cùng loại theo giá bán, đánh giá, kích thước R×S×C, chất liệu, bảo hành và nhận gợi ý mẫu tối ưu nhất tại FurniHome.';
+
   if (ids.length === 0) {
     return (
       <div className="mx-auto max-w-5xl px-4 py-14">
+        <SeoHead title={compareSeoTitle} description={compareSeoDesc} type="website" />
         <EmptyState
           title="Chưa có sản phẩm nào trong bảng so sánh"
           description="Hãy chọn biểu tượng Cân so sánh trên thẻ sản phẩm (từ 2 đến 3 sản phẩm cùng loại, ví dụ bàn với bàn hoặc ghế với ghế) để đối chiếu thông số và nhận gợi ý tối ưu."
@@ -66,6 +74,7 @@ export const ComparePage: React.FC = () => {
 
     return (
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6">
+        <SeoHead title={compareSeoTitle} description={compareSeoDesc} type="website" />
         <div className="mb-6">
           <Link
             to="/products"
@@ -205,6 +214,7 @@ export const ComparePage: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-8">
+      <SeoHead title={compareSeoTitle} description={compareSeoDesc} type="website" />
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <Link

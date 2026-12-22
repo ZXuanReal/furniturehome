@@ -11,6 +11,7 @@ import {
   User,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { SeoHead } from '@/components/common/SeoHead';
 import { cn } from '@/lib/utils';
 
 export const StaffLayout: React.FC = () => {
@@ -27,6 +28,11 @@ export const StaffLayout: React.FC = () => {
 
   return (
     <div className="min-h-screen flex bg-[#F7F4EF] text-ink">
+      <SeoHead
+        title="FurniHome Staff Workspace"
+        description="Không gian vận hành nội bộ dành cho nhân viên FurniHome."
+        noindex
+      />
       <aside className="w-64 shrink-0 border-r border-beige bg-white flex flex-col">
         <div className="flex h-16 items-center gap-2.5 border-b border-beige/70 px-5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-olive text-white font-serif font-bold">

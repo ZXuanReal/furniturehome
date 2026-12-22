@@ -44,6 +44,7 @@ export const orderService = {
       couponCode?: string | null;
       shippingFee?: number;
       note?: string | null;
+      cartItemIds?: string[];
     }
   ) {
     const uid = BigInt(userId);
@@ -72,8 +73,18 @@ export const orderService = {
         throw ApiError.badRequest('Giỏ hàng đang trống');
       }
 
+      const requestedIds = input.cartItemIds?.filter(Boolean) ?? [];
+      const selectedCartItems =
+        requestedIds.length > 0
+          ? cart.items.filter((item) => requestedIds.includes(item.id.toString()))
+          : cart.items;
+
+      if (selectedCartItems.length === 0) {
+        throw ApiError.badRequest('Vui lòng chọn ít nhất 1 sản phẩm hợp lệ trong giỏ hàng');
+      }
+
       let subtotal = 0;
-      for (const item of cart.items) {
+      for (const item of selectedCartItems) {
         if (!item.variant.isActive || item.variant.product.status === 'INACTIVE') {
           throw ApiError.badRequest(`Sản phẩm ${item.variant.product.name} đã ngừng kinh doanh`);
         }
@@ -145,7 +156,7 @@ export const orderService = {
           shippingAddress: input.shippingAddress,
           note: input.note ?? null,
           items: {
-            create: cart.items.map((item) => {
+            create: selectedCartItems.map((item) => {
               const unitPrice = Number(item.variant.price);
               const parts = [
                 item.variant.color,
@@ -207,7 +218,7 @@ export const orderService = {
       }
 
       // Atomic conditional stock decrement with consistent lock ordering (prevents overselling & deadlocks)
-      const sortedItems = sortItemsByVariantId(cart.items);
+      const sortedItems = sortItemsByVariantId(selectedCartItems);
       for (const item of sortedItems) {
         const updatedRows = await tx.$queryRaw<Array<{ stock_quantity: number }>>`
           UPDATE product_variants
@@ -242,7 +253,12 @@ export const orderService = {
         });
       }
 
-      await tx.cartItem.deleteMany({ where: { cartId: cart.id } });
+      await tx.cartItem.deleteMany({
+        where: {
+          cartId: cart.id,
+          id: { in: selectedCartItems.map((i) => i.id) },
+        },
+      });
       return order;
     });
   },

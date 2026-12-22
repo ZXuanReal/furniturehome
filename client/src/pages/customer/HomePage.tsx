@@ -7,6 +7,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { catalogApi, productsApi, wishlistApi } from '@/features/api';
 import { ProductCard } from '@/components/product/ProductCard';
 import { ErrorState, ProductGridSkeleton } from '@/components/common/Feedback';
+import { SeoHead } from '@/components/common/SeoHead';
 import { formatVND, resolveImageUrl } from '@/lib/utils';
 
 export const HomePage: React.FC = () => {
@@ -68,6 +69,15 @@ export const HomePage: React.FC = () => {
 
   return (
     <div>
+      <SeoHead
+        title="FurniHome — Nội thất tinh tế cho không gian sống"
+        description={
+          settings?.heroSubtitle ||
+          'FurniHome — Nội thất Scandinavian & Japandi gỗ tự nhiên bền vững. Lọc kích thước R×S×C, đo phòng chừa lối đi 60cm, so sánh cùng loại và tư vấn AI.'
+        }
+        image={settings?.heroImageUrl ? resolveImageUrl(settings.heroImageUrl) : undefined}
+        type="website"
+      />
       {/* 1. Editorial Hero Banner */}
       <section className="relative overflow-hidden border-b border-beige bg-ivory">
         <div className="mx-auto grid max-w-7xl grid-cols-1 lg:grid-cols-12 gap-8 px-4 py-12 sm:px-6 lg:px-8 lg:py-20 items-center">

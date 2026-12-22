@@ -12,6 +12,7 @@ import {
   Pagination,
   ProductGridSkeleton,
 } from '@/components/common/Feedback';
+import { SeoHead } from '@/components/common/SeoHead';
 import { cn } from '@/lib/utils';
 
 export const ProductsPage: React.FC = () => {
@@ -470,8 +471,22 @@ export const ProductsPage: React.FC = () => {
     </div>
   );
 
+  const activeCatName = catData?.flat?.find((c) => c.slug === category)?.name || '';
+  const seoTitleParts = [
+    search ? `Tìm kiếm "${search}"` : '',
+    activeCatName || (category ? category : ''),
+    style ? `Phong cách ${style}` : '',
+  ].filter(Boolean);
+  const seoTitle = seoTitleParts.length
+    ? `${seoTitleParts.join(' · ')} — FurniHome`
+    : 'Danh mục sản phẩm nội thất — FurniHome';
+  const seoDescription = seoTitleParts.length
+    ? `Khám phá nội thất ${seoTitleParts.join(', ')} tại FurniHome. Lọc theo kích thước R×S×C, chất liệu, màu sắc và giá minh bạch.`
+    : 'Duyệt toàn bộ nội thất phòng khách, phòng ngủ, phòng ăn, làm việc và decor tại FurniHome. Lọc R×S×C, chất liệu, màu sắc và so sánh cùng loại.';
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <SeoHead title={seoTitle} description={seoDescription} type="website" />
       {/* Page Title & Quick Pills */}
       <div className="mb-8 border-b border-beige pb-6">
         <p className="text-xs uppercase tracking-widest text-brown mb-1">Cửa hàng FurniHome</p>

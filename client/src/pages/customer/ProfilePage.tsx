@@ -9,6 +9,7 @@ import { getApiErrorMessage } from '@/lib/api/axios';
 import { Button } from '@/components/common/Button';
 import { Input, Select } from '@/components/common/FormFields';
 import { StatusBadge, TableSkeleton } from '@/components/common/Feedback';
+import { SeoHead } from '@/components/common/SeoHead';
 import { cn, formatDate, formatVND } from '@/lib/utils';
 
 export const ProfilePage: React.FC = () => {
@@ -135,6 +136,11 @@ export const ProfilePage: React.FC = () => {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+      <SeoHead
+        title="Tài khoản cá nhân — FurniHome"
+        description="Quản lý hồ sơ, sổ địa chỉ, lịch sử đơn hàng và yêu cầu hỗ trợ tại FurniHome."
+        noindex
+      />
       <div className="mb-8">
         <p className="text-xs uppercase tracking-widest text-brown mb-1">Cổng khách hàng</p>
         <h1 className="font-serif text-3xl text-ink">Xin chào, {user?.fullName}</h1>

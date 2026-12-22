@@ -18,6 +18,7 @@ import {
   Users,
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
+import { SeoHead } from '@/components/common/SeoHead';
 import { cn } from '@/lib/utils';
 
 export const AdminLayout: React.FC = () => {
@@ -61,6 +62,11 @@ export const AdminLayout: React.FC = () => {
 
   return (
     <div className="min-h-screen flex bg-[#F7F4EF] text-ink">
+      <SeoHead
+        title="FurniHome Admin Console"
+        description="Trang quản trị hệ thống nội bộ FurniHome."
+        noindex
+      />
       <aside className="w-64 shrink-0 bg-sidebar text-stone-200 flex flex-col">
         <div className="flex h-16 items-center gap-3 border-b border-white/10 px-5">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-wood text-white font-serif font-bold">
