@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, CreditCard, MapPin, QrCode, Truck } from 'lucide-react';
+import { CheckCircle2, Copy, CreditCard, MapPin, QrCode, Truck } from 'lucide-react';
 import { toast } from 'sonner';
 import { cartApi, customerAccountApi, customerOrdersApi } from '@/features/api';
 import { getApiErrorMessage } from '@/lib/api/axios';
@@ -32,14 +32,15 @@ export const CheckoutPage: React.FC = () => {
   const [fullAddress, setFullAddress] = useState('');
   const [deliveryMethod, setDeliveryMethod] = useState<'STANDARD' | 'WHITE_GLOVE'>('STANDARD');
   const [note, setNote] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<'COD' | 'MOCK_ONLINE'>('COD');
+  const [paymentMethod, setPaymentMethod] = useState<'COD' | 'VNPAY' | 'MOMO_QR'>('COD');
 
   const [couponInput, setCouponInput] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState<{ code: string; discountAmount: number } | null>(null);
 
-  // Mock Payment Modal
-  const [mockOrderId, setMockOrderId] = useState<string | null>(null);
-  const [mockOrderCode, setMockOrderCode] = useState<string>('');
+  // MoMo QR Modal
+  const [momoOrderId, setMomoOrderId] = useState<string | null>(null);
+  const [momoOrderCode, setMomoOrderCode] = useState<string>('');
+  const [momoOrderTotal, setMomoOrderTotal] = useState<number>(0);
 
   useEffect(() => {
     if (addresses?.length && !selectedAddressId) {
@@ -75,12 +76,21 @@ export const CheckoutPage: React.FC = () => {
         shippingFee,
         note: note || null,
       }),
-    onSuccess: (order) => {
+    onSuccess: async (order) => {
       void qc.invalidateQueries({ queryKey: ['cart'] });
       void qc.invalidateQueries({ queryKey: ['my-orders'] });
-      if (paymentMethod === 'MOCK_ONLINE') {
-        setMockOrderId(order.id);
-        setMockOrderCode(order.orderCode);
+      if (paymentMethod === 'VNPAY') {
+        try {
+          const { paymentUrl } = await customerOrdersApi.createVNPayUrl(order.id);
+          window.location.href = paymentUrl;
+        } catch (err) {
+          toast.error(getApiErrorMessage(err, 'Không thể khởi tạo cổng thanh toán VNPay'));
+          navigate(`/orders/${order.id}`);
+        }
+      } else if (paymentMethod === 'MOMO_QR') {
+        setMomoOrderId(order.id);
+        setMomoOrderCode(order.orderCode);
+        setMomoOrderTotal(Number(order.totalAmount));
       } else {
         toast.success(`Đặt hàng thành công! Mã đơn: ${order.orderCode}`);
         navigate(`/orders/${order.id}`);
@@ -89,21 +99,18 @@ export const CheckoutPage: React.FC = () => {
     onError: (err) => toast.error(getApiErrorMessage(err, 'Đặt hàng thất bại')),
   });
 
-  const mockConfirmMut = useMutation({
-    mutationFn: (simulateSuccess: boolean) =>
-      customerOrdersApi.mockPay(mockOrderId!, simulateSuccess),
-    onSuccess: (_, simulateSuccess) => {
+  const momoConfirmMut = useMutation({
+    mutationFn: () =>
+      customerOrdersApi.confirmMoMoSent(momoOrderId!, `FURNIHOME ${momoOrderCode}`),
+    onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['my-orders'] });
-      if (simulateSuccess) {
-        toast.success('Thanh toán mô phỏng thành công!');
-      } else {
-        toast.warning('Thanh toán mô phỏng thất bại — bạn có thể kiểm tra lại đơn hàng.');
-      }
-      navigate(`/orders/${mockOrderId}`);
+      toast.success('Đã ghi nhận thông báo chuyển khoản — chờ nhân viên đối soát.');
+      navigate(`/orders/${momoOrderId}`);
     },
+    onError: (err) => toast.error(getApiErrorMessage(err)),
   });
 
-  if (!loadingCart && (!cart || cart.items.length === 0) && !mockOrderId) {
+  if (!loadingCart && (!cart || cart.items.length === 0) && !momoOrderId) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-12">
         <EmptyState
@@ -319,19 +326,36 @@ export const CheckoutPage: React.FC = () => {
                 </button>
                 <button
                   type="button"
-                  onClick={() => setPaymentMethod('MOCK_ONLINE')}
+                  onClick={() => setPaymentMethod('VNPAY')}
                   className={cn(
                     'w-full rounded-2xl border p-4 text-left transition',
-                    paymentMethod === 'MOCK_ONLINE'
+                    paymentMethod === 'VNPAY'
                       ? 'border-olive bg-olive/5 ring-1 ring-olive'
                       : 'border-beige hover:border-wood'
                   )}
                 >
                   <p className="text-sm font-semibold text-ink">
-                    Cổng thanh toán trực tuyến mô phỏng (Mock Payment Gateway)
+                    Cổng thanh toán VNPay Sandbox (ATM / Thẻ / QR)
                   </p>
                   <p className="text-xs text-muted mt-1">
-                    Mô phỏng quy trình quét mã QR / xác nhận giao dịch trực tuyến cho mục đích kiểm thử đồ án.
+                    Chuyển hướng sang cổng VNPay Sandbox có xác thực chữ ký HMAC-SHA512 và đối soát IPN tự động.
+                  </p>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPaymentMethod('MOMO_QR')}
+                  className={cn(
+                    'w-full rounded-2xl border p-4 text-left transition',
+                    paymentMethod === 'MOMO_QR'
+                      ? 'border-olive bg-olive/5 ring-1 ring-olive'
+                      : 'border-beige hover:border-wood'
+                  )}
+                >
+                  <p className="text-sm font-semibold text-ink flex items-center gap-1.5">
+                    <QrCode className="h-4 w-4 text-pink-600" /> Chuyển khoản qua mã QR MoMo
+                  </p>
+                  <p className="text-xs text-muted mt-1">
+                    Quét mã QR MoMo thực, nhập đúng nội dung đơn hàng. Nhân viên sẽ đối soát và xác nhận thanh toán.
                   </p>
                 </button>
               </div>
@@ -399,41 +423,60 @@ export const CheckoutPage: React.FC = () => {
         </div>
       </div>
 
-      {/* Mock Payment Gateway Modal */}
+      {/* MoMo QR Payment Modal */}
       <Modal
-        open={Boolean(mockOrderId)}
-        onClose={() => mockOrderId && navigate(`/orders/${mockOrderId}`)}
-        title="Cổng thanh toán mô phỏng (Mock Gateway)"
+        open={Boolean(momoOrderId)}
+        onClose={() => momoOrderId && navigate(`/orders/${momoOrderId}`)}
+        title="Thanh toán chuyển khoản MoMo QR"
       >
         <div className="text-center space-y-4">
-          <div className="mx-auto flex h-28 w-28 items-center justify-center rounded-2xl border-2 border-dashed border-olive/40 bg-ivory">
-            <QrCode className="h-16 w-16 text-olive" />
-          </div>
-          <div>
-            <p className="text-xs uppercase tracking-wider text-brown">Mã đơn hàng</p>
-            <p className="text-lg font-bold text-ink">{mockOrderCode}</p>
+          <img
+            src="/images/momo-qr.jpg"
+            alt="Mã QR MoMo FurniHome"
+            className="mx-auto w-60 rounded-2xl border border-beige shadow-sm"
+          />
+          <div className="space-y-1">
+            <p className="text-xs uppercase tracking-wider text-brown">Chủ tài khoản MoMo</p>
+            <p className="text-sm font-bold text-ink">PHAM NGOC CHAN VU</p>
             <p className="text-2xl font-bold text-olive mt-1 tabular-nums">
-              {formatVND(totalAmount)}
+              {formatVND(momoOrderTotal || totalAmount)}
             </p>
           </div>
+          <div className="rounded-xl bg-ivory border border-beige px-4 py-2.5 flex items-center justify-between gap-2 text-left">
+            <div>
+              <p className="text-[11px] text-muted">Nội dung chuyển khoản</p>
+              <p className="font-mono text-sm font-semibold text-ink">
+                FURNIHOME {momoOrderCode}
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                void navigator.clipboard?.writeText(`FURNIHOME ${momoOrderCode}`);
+                toast.success('Đã sao chép nội dung chuyển khoản');
+              }}
+              className="inline-flex items-center gap-1 rounded-lg border border-wood/30 px-2.5 py-1.5 text-xs font-medium text-ink hover:bg-beige/40"
+            >
+              <Copy className="h-3.5 w-3.5" /> Sao chép
+            </button>
+          </div>
           <p className="text-xs text-muted">
-            Đây là màn hình mô phỏng cổng thanh toán phục vụ demo đồ án (không thực hiện trừ tiền thật).
+            Sau khi chuyển khoản thành công, vui lòng bấm xác nhận bên dưới. Đơn hàng sẽ chuyển sang trạng thái chờ nhân viên đối soát.
           </p>
           <div className="flex gap-3 pt-2">
             <Button
               variant="outline"
               className="flex-1"
-              loading={mockConfirmMut.isPending}
-              onClick={() => mockConfirmMut.mutate(false)}
+              onClick={() => momoOrderId && navigate(`/orders/${momoOrderId}`)}
             >
-              Mô phỏng thất bại
+              Thanh toán sau
             </Button>
             <Button
               className="flex-1"
-              loading={mockConfirmMut.isPending}
-              onClick={() => mockConfirmMut.mutate(true)}
+              loading={momoConfirmMut.isPending}
+              onClick={() => momoConfirmMut.mutate()}
             >
-              Xác nhận đã thanh toán
+              Tôi đã chuyển khoản
             </Button>
           </div>
         </div>

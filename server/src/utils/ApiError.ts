@@ -44,4 +44,8 @@ export class ApiError extends Error {
   static validation(message = 'Dữ liệu đầu vào không hợp lệ', details?: ErrorDetail[]) {
     return new ApiError(422, 'VALIDATION_ERROR', message, details);
   }
+
+  static internal(message = 'Lỗi hệ thống nội bộ') {
+    return new ApiError(500, 'INTERNAL_ERROR', message);
+  }
 }

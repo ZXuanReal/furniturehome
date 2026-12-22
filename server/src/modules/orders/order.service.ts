@@ -20,6 +20,18 @@ export function isValidOrderTransition(
   return ORDER_STATUS_TRANSITIONS[from]?.includes(to) ?? false;
 }
 
+/**
+ * Sort cart/order items by variantId ascending before acquiring row-level locks
+ * to guarantee consistent lock ordering and prevent PostgreSQL deadlocks.
+ */
+export function sortItemsByVariantId<T extends { variantId: bigint | null }>(items: T[]): T[] {
+  return [...items].sort((a, b) => {
+    const aid = a.variantId ?? BigInt(0);
+    const bid = b.variantId ?? BigInt(0);
+    return aid < bid ? -1 : aid > bid ? 1 : 0;
+  });
+}
+
 export const orderService = {
   async createOrder(
     userId: string,
@@ -28,7 +40,7 @@ export const orderService = {
       shippingRecipient: string;
       shippingPhone: string;
       shippingAddress: string;
-      paymentMethod: 'COD' | 'MOCK_ONLINE';
+      paymentMethod: 'COD' | 'VNPAY' | 'MOMO_QR' | 'MOCK_ONLINE';
       couponCode?: string | null;
       shippingFee?: number;
       note?: string | null;
@@ -65,11 +77,6 @@ export const orderService = {
         if (!item.variant.isActive || item.variant.product.status === 'INACTIVE') {
           throw ApiError.badRequest(`Sản phẩm ${item.variant.product.name} đã ngừng kinh doanh`);
         }
-        if (item.quantity > item.variant.stockQuantity) {
-          throw ApiError.badRequest(
-            `Sản phẩm ${item.variant.product.name} (${item.variant.sku}) chỉ còn ${item.variant.stockQuantity} sản phẩm`
-          );
-        }
         subtotal += Number(item.variant.price) * item.quantity;
       }
 
@@ -86,17 +93,24 @@ export const orderService = {
           !coupon.isActive ||
           now < coupon.startAt ||
           now > coupon.endAt ||
-          (coupon.usageLimit !== null && coupon.usedCount >= coupon.usageLimit) ||
           subtotal < Number(coupon.minOrderAmount)
         ) {
           throw ApiError.badRequest('Mã giảm giá không hợp lệ hoặc không đủ điều kiện');
         }
+        // Atomic conditional increment to prevent exceeding usageLimit under concurrency
+        const couponRows = await tx.$queryRaw<Array<{ used_count: number }>>`
+          UPDATE coupons
+          SET used_count = used_count + 1
+          WHERE id = ${coupon.id}
+            AND is_active = true
+            AND (usage_limit IS NULL OR used_count < usage_limit)
+          RETURNING used_count
+        `;
+        if (couponRows.length === 0) {
+          throw ApiError.conflict('Mã giảm giá đã hết lượt sử dụng');
+        }
         couponId = coupon.id;
         discountAmount = computeCouponDiscount(coupon, subtotal);
-        await tx.coupon.update({
-          where: { id: coupon.id },
-          data: { usedCount: { increment: 1 } },
-        });
       }
 
       const calculatedShippingFee =
@@ -109,9 +123,9 @@ export const orderService = {
       const totalAmount = Math.max(0, subtotal - discountAmount + calculatedShippingFee);
       const orderCode = generateOrderCode();
       const paymentStatus =
-        input.paymentMethod === PAYMENT_METHOD.MOCK_ONLINE
-          ? PAYMENT_STATUS.PENDING
-          : PAYMENT_STATUS.UNPAID;
+        input.paymentMethod === PAYMENT_METHOD.COD
+          ? PAYMENT_STATUS.UNPAID
+          : PAYMENT_STATUS.PENDING;
 
       const order = await tx.order.create({
         data: {
@@ -156,7 +170,12 @@ export const orderService = {
             create: [
               {
                 paymentMethod: input.paymentMethod,
+                provider: input.paymentMethod,
                 transactionCode: `${input.paymentMethod}-${Date.now()}`,
+                transferNote:
+                  input.paymentMethod === PAYMENT_METHOD.MOMO_QR
+                    ? `FURNIHOME ${orderCode}`
+                    : null,
                 amount: totalAmount,
                 status: paymentStatus,
               },
@@ -187,15 +206,26 @@ export const orderService = {
         });
       }
 
-      // Atomic stock decrement + inventory transaction ledger
-      for (const item of cart.items) {
-        const stockBefore = item.variant.stockQuantity;
-        const stockAfter = stockBefore - item.quantity;
+      // Atomic conditional stock decrement with consistent lock ordering (prevents overselling & deadlocks)
+      const sortedItems = sortItemsByVariantId(cart.items);
+      for (const item of sortedItems) {
+        const updatedRows = await tx.$queryRaw<Array<{ stock_quantity: number }>>`
+          UPDATE product_variants
+          SET stock_quantity = stock_quantity - ${item.quantity}
+          WHERE id = ${item.variantId}
+            AND is_active = true
+            AND stock_quantity >= ${item.quantity}
+          RETURNING stock_quantity
+        `;
 
-        await tx.productVariant.update({
-          where: { id: item.variantId },
-          data: { stockQuantity: stockAfter },
-        });
+        if (updatedRows.length === 0) {
+          throw ApiError.conflict(
+            `Sản phẩm ${item.variant.product.name} (${item.variant.sku}) không đủ tồn kho`
+          );
+        }
+
+        const stockAfter = updatedRows[0].stock_quantity;
+        const stockBefore = stockAfter + item.quantity;
 
         await tx.inventoryTransaction.create({
           data: {
@@ -254,6 +284,7 @@ export const orderService = {
         items: {
           include: {
             review: { select: { id: true, rating: true } },
+            variant: { select: { productId: true } },
           },
         },
         payments: { orderBy: { createdAt: 'desc' } },
@@ -268,6 +299,10 @@ export const orderService = {
 
     return {
       ...order,
+      items: order.items.map((item) => ({
+        ...item,
+        productId: item.variant?.productId?.toString() ?? null,
+      })),
       statusHistory: order.statusHistory.map((h) => ({
         ...h,
         changedByName: h.user.fullName,
@@ -321,28 +356,45 @@ export const orderService = {
         );
       }
 
-      // Restore stock once when transitioning into CANCELLED
+      const nextPaymentStatus =
+        newStatus === ORDER_STATUS.COMPLETED && order.paymentMethod === PAYMENT_METHOD.COD
+          ? PAYMENT_STATUS.PAID
+          : order.paymentStatus;
+
+      // Guard status transition atomically so concurrent cancels cannot double-restore stock
+      const transitionResult = await tx.order.updateMany({
+        where: { id: order.id, orderStatus: currentStatus },
+        data: {
+          orderStatus: newStatus,
+          paymentStatus: nextPaymentStatus,
+          processedBy: actorId,
+        },
+      });
+      if (transitionResult.count === 0) {
+        throw ApiError.conflict('Đơn hàng đã được cập nhật bởi yêu cầu khác, vui lòng tải lại');
+      }
+
+      // Restore stock atomically once when transitioning into CANCELLED
       if (
         newStatus === ORDER_STATUS.CANCELLED &&
         currentStatus !== ORDER_STATUS.CANCELLED
       ) {
-        for (const item of order.items) {
+        const sortedItems = sortItemsByVariantId(order.items);
+        for (const item of sortedItems) {
           if (!item.variantId) continue;
-          const variant = await tx.productVariant.findUnique({
-            where: { id: item.variantId },
-          });
-          if (!variant) continue;
-          const stockBefore = variant.stockQuantity;
-          const stockAfter = stockBefore + item.quantity;
-
-          await tx.productVariant.update({
-            where: { id: variant.id },
-            data: { stockQuantity: stockAfter },
-          });
+          const restoredRows = await tx.$queryRaw<Array<{ stock_quantity: number }>>`
+            UPDATE product_variants
+            SET stock_quantity = stock_quantity + ${item.quantity}
+            WHERE id = ${item.variantId}
+            RETURNING stock_quantity
+          `;
+          if (restoredRows.length === 0) continue;
+          const stockAfter = restoredRows[0].stock_quantity;
+          const stockBefore = stockAfter - item.quantity;
 
           await tx.inventoryTransaction.create({
             data: {
-              variantId: variant.id,
+              variantId: item.variantId,
               userId: actorId,
               transactionType: INVENTORY_TX_TYPE.RETURN,
               quantity: item.quantity,
@@ -356,18 +408,8 @@ export const orderService = {
         }
       }
 
-      const nextPaymentStatus =
-        newStatus === ORDER_STATUS.COMPLETED && order.paymentMethod === PAYMENT_METHOD.COD
-          ? PAYMENT_STATUS.PAID
-          : order.paymentStatus;
-
-      const updated = await tx.order.update({
+      const updated = await tx.order.findUniqueOrThrow({
         where: { id: order.id },
-        data: {
-          orderStatus: newStatus,
-          paymentStatus: nextPaymentStatus,
-          processedBy: actorId,
-        },
         include: {
           items: true,
           statusHistory: { orderBy: { createdAt: 'asc' } },

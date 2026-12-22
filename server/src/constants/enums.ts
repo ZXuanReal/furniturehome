@@ -28,12 +28,15 @@ export const ORDER_STATUS_TRANSITIONS: Record<OrderStatusType, OrderStatusType[]
 
 export const PAYMENT_METHOD = {
   COD: 'COD',
+  VNPAY: 'VNPAY',
+  MOMO_QR: 'MOMO_QR',
   MOCK_ONLINE: 'MOCK_ONLINE',
 } as const;
 
 export const PAYMENT_STATUS = {
   UNPAID: 'UNPAID',
   PENDING: 'PENDING',
+  AWAITING_VERIFICATION: 'AWAITING_VERIFICATION',
   PAID: 'PAID',
   FAILED: 'FAILED',
   REFUNDED: 'REFUNDED',

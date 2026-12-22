@@ -70,9 +70,20 @@ export const ORDER_STATUS_META: Record<
 export const PAYMENT_STATUS_META: Record<string, { label: string; badgeClass: string }> = {
   UNPAID: { label: 'Chưa thanh toán', badgeClass: 'bg-stone-100 text-stone-700 border-stone-200' },
   PENDING: { label: 'Chờ thanh toán', badgeClass: 'bg-amber-50 text-amber-700 border-amber-200' },
+  AWAITING_VERIFICATION: {
+    label: 'Chờ đối soát MoMo',
+    badgeClass: 'bg-sky-50 text-sky-700 border-sky-200',
+  },
   PAID: { label: 'Đã thanh toán', badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
   FAILED: { label: 'Thanh toán lỗi', badgeClass: 'bg-rose-50 text-rose-700 border-rose-200' },
   REFUNDED: { label: 'Đã hoàn tiền', badgeClass: 'bg-sky-50 text-sky-700 border-sky-200' },
+};
+
+export const PAYMENT_METHOD_LABELS: Record<string, string> = {
+  COD: 'Thanh toán khi nhận hàng (COD)',
+  VNPAY: 'VNPay Sandbox (ATM / Thẻ / QR)',
+  MOMO_QR: 'Chuyển khoản MoMo QR',
+  MOCK_ONLINE: 'Thanh toán mô phỏng (cũ)',
 };
 
 export const NEXT_ORDER_STATUSES: Record<string, Array<{ value: string; label: string }>> = {

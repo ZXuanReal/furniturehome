@@ -443,3 +443,109 @@ erDiagram
     product_variants ||--o{ inventory_transactions : "tracks_stock"
     product_variants ||--o{ inventory_requests : "restock_for"
 ```
+
+
+---
+
+## 4. Sơ đồ System Use Case
+
+Sơ đồ Use Case tổng quát của hệ thống **FurniHome** phản ánh đầy đủ các tác nhân (`Guest`, `Customer`, `Staff`, `Admin`, `Google Gemini API`) và chức năng hiện có (bao gồm Chatbot tư vấn AI kèm lưu lịch sử hội thoại).
+
+```mermaid
+flowchart LR
+    %% ACTORS
+    Guest(["Khách vãng lai (Guest)"])
+    Customer(["Khách hàng (Customer)"])
+    Staff(["Nhân viên (Staff)"])
+    Admin(["Quản trị viên (Admin)"])
+    Gemini(["Google Gemini API (Text-out)"])
+
+    %% SYSTEM BOUNDARY
+    subgraph FurniHome["Hệ thống Thương mại Điện tử Nội thất FurniHome"]
+
+        subgraph G1["Khám phá & Tư vấn Nội thất"]
+            UC01(["Xem trang chủ & danh mục không gian"])
+            UC02(["Tìm kiếm & lọc sản phẩm (giá, chất liệu, D×R×C)"])
+            UC03(["Xem chi tiết sản phẩm & chọn biến thể SKU"])
+            UC04(["Kiểm tra độ vừa phòng (lối đi 60 cm)"])
+            UC05(["So sánh tối đa 3 sản phẩm"])
+            UC06(["Hỏi đáp Chatbot tư vấn AI (chỉ đọc)"])
+            UC07(["Lưu lịch sử & mở đoạn chat mới"])
+        end
+
+        subgraph G2["Tài khoản, Giỏ hàng & Đơn hàng"]
+            UC08(["Đăng ký / Đăng nhập (JWT + Cookie)"])
+            UC09(["Cập nhật hồ sơ & sổ địa chỉ"])
+            UC10(["Quản lý danh sách yêu thích (Wishlist)"])
+            UC11(["Quản lý giỏ hàng"])
+            UC12(["Áp mã giảm giá (Coupon)"])
+            UC13(["Đặt hàng & thanh toán (COD / Mock Online)"])
+            UC14(["Theo dõi lịch sử & hủy đơn hàng"])
+            UC15(["Đánh giá sản phẩm đã mua"])
+            UC16(["Gửi ticket hỗ trợ / đổi trả / bảo hành"])
+        end
+
+        subgraph G3["Phân hệ Nhân viên (Staff)"]
+            UC17(["Xem Dashboard công việc Staff"])
+            UC18(["Xử lý trạng thái đơn & ghi chú nội bộ"])
+            UC19(["Tra cứu tồn kho & gửi đề xuất nhập hàng"])
+            UC20(["Xử lý ticket hỗ trợ & kiểm tra đổi trả"])
+        end
+
+        subgraph G4["Phân hệ Quản trị (Admin)"]
+            UC21(["Xem Dashboard KPI & báo cáo doanh thu"])
+            UC22(["CRUD sản phẩm, biến thể, ảnh, danh mục, thương hiệu, phong cách"])
+            UC23(["Quản lý nhập/xuất/kiểm kê & duyệt nhập hàng"])
+            UC24(["Quản lý mã giảm giá (Coupons)"])
+            UC25(["Kiểm duyệt đánh giá, duyệt đổi trả & bảo hành"])
+            UC26(["Quản lý tài khoản khách hàng & nhân viên"])
+            UC27(["Cấu hình cửa hàng & xem nhật ký hoạt động"])
+        end
+    end
+
+    %% GUEST ASSOCIATIONS
+    Guest --> UC01
+    Guest --> UC02
+    Guest --> UC03
+    Guest --> UC04
+    Guest --> UC05
+    Guest --> UC06
+    Guest --> UC07
+    Guest --> UC08
+
+    %% CUSTOMER INHERITS GUEST & ADDS PURCHASE / ACCOUNT
+    Customer -.->|"kế thừa quyền"| Guest
+    Customer --> UC09
+    Customer --> UC10
+    Customer --> UC11
+    Customer --> UC12
+    Customer --> UC13
+    Customer --> UC14
+    Customer --> UC15
+    Customer --> UC16
+
+    %% INCLUDE / EXTEND
+    UC13 -.->|"include"| UC11
+    UC12 -.->|"extend"| UC13
+    UC14 -.->|"hỗ trợ tra cứu"| UC06
+
+    %% STAFF ASSOCIATIONS
+    Staff --> UC08
+    Staff --> UC17
+    Staff --> UC18
+    Staff --> UC19
+    Staff --> UC20
+
+    %% ADMIN ASSOCIATIONS
+    Admin --> UC08
+    Admin --> UC21
+    Admin --> UC22
+    Admin --> UC23
+    Admin --> UC24
+    Admin --> UC25
+    Admin --> UC26
+    Admin --> UC27
+
+    %% EXTERNAL SYSTEM
+    UC06 -->|"Function Calling (Read-only)"| Gemini
+```

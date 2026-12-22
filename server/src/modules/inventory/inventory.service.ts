@@ -101,19 +101,24 @@ export const inventoryService = {
         delta = -Math.abs(input.quantity);
       }
 
-      const stockBefore = variant.stockQuantity;
-      const stockAfter = stockBefore + delta;
+      const updatedRows = await tx.$queryRaw<Array<{ stock_quantity: number }>>`
+        UPDATE product_variants
+        SET stock_quantity = stock_quantity + ${delta}
+        WHERE id = ${vid}
+          AND stock_quantity + ${delta} >= 0
+        RETURNING stock_quantity
+      `;
 
-      if (stockAfter < 0) {
-        throw ApiError.badRequest(
-          `Tồn kho sau điều chỉnh không thể âm (hiện tại: ${stockBefore})`
+      if (updatedRows.length === 0) {
+        throw ApiError.conflict(
+          `Tồn kho sau điều chỉnh không thể âm (hiện tại: ${variant.stockQuantity})`
         );
       }
 
-      const updated = await tx.productVariant.update({
-        where: { id: vid },
-        data: { stockQuantity: stockAfter },
-      });
+      const stockAfter = updatedRows[0].stock_quantity;
+      const stockBefore = stockAfter - delta;
+
+      const updated = await tx.productVariant.findUniqueOrThrow({ where: { id: vid } });
 
       const invTx = await tx.inventoryTransaction.create({
         data: {
@@ -206,22 +211,30 @@ export const inventoryService = {
         throw ApiError.badRequest('Yêu cầu này đã được xử lý trước đó');
       }
 
-      const updatedReq = await tx.inventoryRequest.update({
-        where: { id: rid },
+      // Atomic guard so concurrent reviews cannot approve the same request twice
+      const guard = await tx.inventoryRequest.updateMany({
+        where: { id: rid, status: 'PENDING' },
         data: {
           status: input.status,
           reviewedBy: aid,
           adminNote: input.adminNote ?? null,
         },
       });
+      if (guard.count === 0) {
+        throw ApiError.conflict('Yêu cầu này đã được xử lý trước đó');
+      }
+
+      const updatedReq = await tx.inventoryRequest.findUniqueOrThrow({ where: { id: rid } });
 
       if (input.status === 'APPROVED') {
-        const stockBefore = req.variant.stockQuantity;
-        const stockAfter = stockBefore + req.requestedQty;
-        await tx.productVariant.update({
-          where: { id: req.variantId },
-          data: { stockQuantity: stockAfter },
-        });
+        const updatedRows = await tx.$queryRaw<Array<{ stock_quantity: number }>>`
+          UPDATE product_variants
+          SET stock_quantity = stock_quantity + ${req.requestedQty}
+          WHERE id = ${req.variantId}
+          RETURNING stock_quantity
+        `;
+        const stockAfter = updatedRows[0].stock_quantity;
+        const stockBefore = stockAfter - req.requestedQty;
         await tx.inventoryTransaction.create({
           data: {
             variantId: req.variantId,

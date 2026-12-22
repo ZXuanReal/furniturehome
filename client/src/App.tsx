@@ -21,6 +21,7 @@ import { CartPage } from '@/pages/customer/CartPage';
 import { CheckoutPage } from '@/pages/customer/CheckoutPage';
 import { ProfilePage } from '@/pages/customer/ProfilePage';
 import { OrderDetailPage } from '@/pages/customer/OrderDetailPage';
+import { PaymentReturnPage } from '@/pages/customer/PaymentReturnPage';
 
 import { StaffDashboardPage } from '@/pages/staff/StaffDashboardPage';
 import { StaffOrdersPage, StaffOrderDetailPage } from '@/pages/staff/StaffOrdersPage';
@@ -68,6 +69,7 @@ export const App: React.FC = () => {
                 <Route path="/compare" element={<ComparePage />} />
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
+                <Route path="/payment/vnpay-return" element={<PaymentReturnPage />} />
 
                 <Route element={<ProtectedRoute />}>
                   <Route path="/wishlist" element={<WishlistPage />} />

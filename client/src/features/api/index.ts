@@ -12,6 +12,7 @@ import type {
   InventoryRequestDTO,
   InventoryTransactionDTO,
   OrderDTO,
+  ProductCommentDTO,
   ProductDTO,
   ReturnRequestDTO,
   ReviewDTO,
@@ -72,7 +73,10 @@ export const productsApi = {
       .then((r) => r.data.data),
   detail: (slugOrId: string) =>
     apiClient.get<ApiSuccessResponse<ProductDTO>>(`${ENDPOINTS.PUBLIC.PRODUCTS}/${slugOrId}`).then((r) => r.data.data),
-  getReviews: (productId: string) =>
+  getReviews: (
+    productId: string,
+    params?: { star?: number; hasImage?: boolean; sort?: 'newest' | 'highest' | 'lowest'; page?: number; limit?: number }
+  ) =>
     apiClient
       .get<
         ApiSuccessResponse<{
@@ -81,8 +85,24 @@ export const productsApi = {
           distribution: Array<{ star: number; count: number }>;
           items: ReviewDTO[];
         }>
-      >(`${ENDPOINTS.PUBLIC.PRODUCTS}/${productId}/reviews`)
+      >(`${ENDPOINTS.PUBLIC.PRODUCTS}/${productId}/reviews`, { params })
+      .then((r) => ({ ...r.data.data, meta: r.data.meta })),
+  getComments: (productId: string, params?: { page?: number; limit?: number }) =>
+    apiClient
+      .get<ApiSuccessResponse<ProductCommentDTO[]>>(
+        `${ENDPOINTS.PUBLIC.PRODUCTS}/${productId}/comments`,
+        { params }
+      )
+      .then((r) => ({ items: r.data.data, meta: r.data.meta })),
+  postComment: (productId: string, body: { content: string; parentId?: string | null }) =>
+    apiClient
+      .post<ApiSuccessResponse<ProductCommentDTO>>(
+        `${ENDPOINTS.PUBLIC.PRODUCTS}/${productId}/comments`,
+        body
+      )
       .then((r) => r.data.data),
+  deleteComment: (commentId: string) =>
+    apiClient.delete(`/comments/${commentId}`).then((r) => r.data),
 };
 
 export const cartApi = {
@@ -127,12 +147,49 @@ export const customerOrdersApi = {
     shippingRecipient: string;
     shippingPhone: string;
     shippingAddress: string;
-    paymentMethod: 'COD' | 'MOCK_ONLINE';
+    paymentMethod: 'COD' | 'VNPAY' | 'MOMO_QR' | 'MOCK_ONLINE';
     couponCode?: string | null;
     shippingFee?: number;
     note?: string | null;
   }) =>
     apiClient.post<ApiSuccessResponse<OrderDTO>>(ENDPOINTS.CUSTOMER.ORDERS, body).then((r) => r.data.data),
+  createVNPayUrl: (orderId: string) =>
+    apiClient
+      .post<
+        ApiSuccessResponse<{
+          paymentUrl: string;
+          vnpTxnRef: string;
+          paymentId: string;
+          orderId: string;
+          orderCode: string;
+        }>
+      >(ENDPOINTS.CUSTOMER.PAYMENTS_VNPAY_CREATE, { orderId })
+      .then((r) => r.data.data),
+  verifyVNPayReturn: (search: string) =>
+    apiClient
+      .get<
+        ApiSuccessResponse<{
+          isValid: boolean;
+          isSuccess: boolean;
+          status?: string;
+          orderId?: string;
+          orderCode?: string;
+          amount?: number;
+          vnpTxnRef?: string;
+          vnpTransactionNo?: string;
+          vnpBankCode?: string;
+          responseCode?: string;
+          message: string;
+        }>
+      >(`${ENDPOINTS.CUSTOMER.PAYMENTS_VNPAY_RETURN}${search}`)
+      .then((r) => r.data.data),
+  confirmMoMoSent: (orderId: string, transferNote?: string) =>
+    apiClient
+      .post<ApiSuccessResponse<{ order: OrderDTO }>>(ENDPOINTS.CUSTOMER.PAYMENTS_MOMO_CONFIRM, {
+        orderId,
+        transferNote,
+      })
+      .then((r) => r.data.data),
   mockPay: (orderId: string, simulateSuccess = true) =>
     apiClient
       .post<ApiSuccessResponse<{ order: OrderDTO }>>(ENDPOINTS.CUSTOMER.PAYMENTS_MOCK, {
@@ -228,6 +285,13 @@ export const staffApi = {
       .then((r) => r.data.data),
   addOrderNote: (id: string, internalNote: string) =>
     apiClient.post(`${ENDPOINTS.STAFF.ORDERS}/${id}/notes`, { internalNote }).then((r) => r.data.data),
+  verifyOrderPayment: (id: string, approved: boolean, note?: string) =>
+    apiClient
+      .patch<ApiSuccessResponse<OrderDTO>>(`${ENDPOINTS.STAFF.ORDERS}/${id}/verify-payment`, {
+        approved,
+        note,
+      })
+      .then((r) => r.data.data),
   listInventory: (params?: { search?: string; lowStockOnly?: boolean }) =>
     apiClient
       .get<
@@ -379,16 +443,46 @@ export const adminApi = {
     apiClient.put(`${ENDPOINTS.ADMIN.COUPONS}/${id}`, body).then((r) => r.data.data),
   deleteCoupon: (id: string) =>
     apiClient.delete(`${ENDPOINTS.ADMIN.COUPONS}/${id}`).then((r) => r.data.data),
-  listReviews: () =>
+  listReviews: (status?: string) =>
     apiClient
       .get<
         ApiSuccessResponse<
           Array<ReviewDTO & { user?: { fullName: string; email: string }; product?: { name: string; slug: string } }>
         >
-      >(ENDPOINTS.ADMIN.REVIEWS)
+      >(ENDPOINTS.ADMIN.REVIEWS, { params: status && status !== 'ALL' ? { status } : undefined })
       .then((r) => r.data.data),
-  moderateReview: (id: string, status: 'VISIBLE' | 'HIDDEN') =>
+  moderateReview: (id: string, status: 'VISIBLE' | 'HIDDEN' | 'FLAGGED') =>
     apiClient.patch(`${ENDPOINTS.ADMIN.REVIEWS}/${id}/status`, { status }).then((r) => r.data.data),
+  replyReview: (id: string, reply: string) =>
+    apiClient.post(`${ENDPOINTS.ADMIN.REVIEWS}/${id}/reply`, { reply }).then((r) => r.data.data),
+  listAdminComments: (status?: string) =>
+    apiClient
+      .get<
+        ApiSuccessResponse<
+          Array<{
+            id: string;
+            productId: string;
+            parentId: string | null;
+            parentContent: string | null;
+            userId: string;
+            userName: string;
+            userEmail: string;
+            userRole: string;
+            productName: string;
+            productSlug: string;
+            content: string;
+            status: string;
+            createdAt: string;
+          }>
+        >
+      >(`${ENDPOINTS.ADMIN.REVIEWS}/comments`, {
+        params: status && status !== 'ALL' ? { status } : undefined,
+      })
+      .then((r) => r.data.data),
+  moderateComment: (id: string, status: 'VISIBLE' | 'HIDDEN' | 'FLAGGED') =>
+    apiClient
+      .patch(`${ENDPOINTS.ADMIN.REVIEWS}/comments/${id}/status`, { status })
+      .then((r) => r.data.data),
   listReturns: () =>
     apiClient.get<ApiSuccessResponse<ReturnRequestDTO[]>>(ENDPOINTS.ADMIN.RETURNS).then((r) => r.data.data),
   updateReturn: (id: string, status: string, resolutionNote?: string) =>

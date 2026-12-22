@@ -50,6 +50,8 @@ model User {
   reviewedInvRequests   InventoryRequest[]     @relation("AdminInventoryReviews")
   couponUsages          CouponUsage[]
   reviews               Review[]
+  reviewReplies         Review[]               @relation("ReviewReplies")
+  productComments       ProductComment[]
   createdTickets        SupportTicket[]        @relation("CustomerTickets")
   assignedTickets       SupportTicket[]        @relation("StaffTickets")
   returnRequests        ReturnRequest[]        @relation("CustomerReturns")
@@ -57,6 +59,7 @@ model User {
   handledWarranties     WarrantyRequest[]
   activityLogs          ActivityLog[]
   chatSessions          ChatSession[]
+  confirmedPayments     Payment[]              @relation("ConfirmedPayments")
 
   @@index([email])
   @@index([roleId])
@@ -164,6 +167,7 @@ model Product {
   productStyles ProductStyle[]
   wishlistItems WishlistItem[]
   reviews       Review[]
+  comments      ProductComment[]
 
   @@index([slug])
   @@index([categoryId])
@@ -349,16 +353,25 @@ model OrderItem {
 }
 
 model Payment {
-  id              BigInt    @id @default(autoincrement())
-  orderId         BigInt    @map("order_id")
-  paymentMethod   String    @map("payment_method") @db.VarChar(30)
-  transactionCode String?   @map("transaction_code") @db.VarChar(150)
-  amount          Decimal   @db.Decimal(15, 2)
-  status          String    @default("PENDING") @db.VarChar(30)
-  paidAt          DateTime? @map("paid_at") @db.Timestamptz()
-  createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+  id               BigInt    @id @default(autoincrement())
+  orderId          BigInt    @map("order_id")
+  paymentMethod    String    @map("payment_method") @db.VarChar(30)
+  provider         String    @default("COD") @db.VarChar(30)
+  transactionCode  String?   @map("transaction_code") @db.VarChar(150)
+  vnpTxnRef        String?   @unique @map("vnp_txn_ref") @db.VarChar(100)
+  vnpTransactionNo String?   @map("vnp_transaction_no") @db.VarChar(100)
+  vnpResponseCode  String?   @map("vnp_response_code") @db.VarChar(20)
+  vnpBankCode      String?   @map("vnp_bank_code") @db.VarChar(50)
+  transferNote     String?   @map("transfer_note") @db.VarChar(150)
+  rawPayload       Json?     @map("raw_payload") @db.JsonB
+  confirmedBy      BigInt?   @map("confirmed_by")
+  amount           Decimal   @db.Decimal(15, 2)
+  status           String    @default("PENDING") @db.VarChar(30)
+  paidAt           DateTime? @map("paid_at") @db.Timestamptz()
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz()
 
-  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  order     Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  confirmer User? @relation("ConfirmedPayments", fields: [confirmedBy], references: [id], onDelete: SetNull)
 
   @@index([orderId])
   @@map("payments")
@@ -468,22 +481,47 @@ model CouponUsage {
 // ==========================================
 
 model Review {
-  id          BigInt   @id @default(autoincrement())
-  userId      BigInt   @map("user_id")
-  productId   BigInt   @map("product_id")
-  orderItemId BigInt?  @unique @map("order_item_id")
-  rating      Int      @db.SmallInt
-  comment     String?  @db.Text
-  imageUrl    String?  @map("image_url") @db.Text
-  status      String   @default("VISIBLE") @db.VarChar(20) // VISIBLE, HIDDEN
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  id          BigInt    @id @default(autoincrement())
+  userId      BigInt    @map("user_id")
+  productId   BigInt    @map("product_id")
+  orderItemId BigInt?   @unique @map("order_item_id")
+  rating      Int       @db.SmallInt
+  comment     String?   @db.Text
+  imageUrl    String?   @map("image_url") @db.Text
+  status      String    @default("VISIBLE") @db.VarChar(20) // VISIBLE, HIDDEN, FLAGGED
+  staffReply  String?   @map("staff_reply") @db.Text
+  repliedBy   BigInt?   @map("replied_by")
+  repliedAt   DateTime? @map("replied_at") @db.Timestamptz()
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz()
 
   user      User       @relation(fields: [userId], references: [id])
+  replier   User?      @relation("ReviewReplies", fields: [repliedBy], references: [id], onDelete: SetNull)
   product   Product    @relation(fields: [productId], references: [id], onDelete: Cascade)
   orderItem OrderItem? @relation(fields: [orderItemId], references: [id], onDelete: SetNull)
 
-  @@index([productId])
+  @@index([productId, status, createdAt])
   @@map("reviews")
+}
+
+model ProductComment {
+  id        BigInt   @id @default(autoincrement())
+  productId BigInt   @map("product_id")
+  userId    BigInt   @map("user_id")
+  parentId  BigInt?  @map("parent_id")
+  content   String   @db.Text
+  status    String   @default("VISIBLE") @db.VarChar(20) // VISIBLE, HIDDEN, FLAGGED
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz()
+
+  product Product          @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user    User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parent  ProductComment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies ProductComment[] @relation("CommentReplies")
+
+  @@index([productId, status, createdAt])
+  @@index([parentId])
+  @@map("product_comments")
 }
 
 // ==========================================

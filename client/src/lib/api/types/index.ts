@@ -2,8 +2,8 @@ import type { components } from './schema';
 
 export type RoleName = components['schemas']['RoleName'];
 export type OrderStatus = components['schemas']['OrderStatus'];
-export type PaymentMethod = components['schemas']['PaymentMethod'];
-export type PaymentStatus = components['schemas']['PaymentStatus'];
+export type PaymentMethod = components['schemas']['PaymentMethod'] | 'VNPAY' | 'MOMO_QR';
+export type PaymentStatus = components['schemas']['PaymentStatus'] | 'AWAITING_VERIFICATION';
 
 export type UserDTO = components['schemas']['UserDTO'];
 export type AuthTokensResponse = components['schemas']['AuthTokensResponse'];
@@ -33,11 +33,17 @@ export type CartDTO = Omit<components['schemas']['CartDTO'], 'items'> & {
   items: CartItemDTO[];
 };
 export type OrderItemDTO = components['schemas']['OrderItemDTO'] & {
+  productId?: string | null;
   review?: { id: string; rating: number } | null;
 };
 export type OrderStatusHistoryDTO = components['schemas']['OrderStatusHistoryDTO'];
 export type PaymentDTO = components['schemas']['PaymentDTO'];
-export type OrderDTO = Omit<components['schemas']['OrderDTO'], 'items' | 'customer'> & {
+export type OrderDTO = Omit<
+  components['schemas']['OrderDTO'],
+  'items' | 'customer' | 'paymentMethod' | 'paymentStatus'
+> & {
+  paymentMethod: PaymentMethod;
+  paymentStatus: PaymentStatus;
   items?: OrderItemDTO[];
   customer?: Partial<UserDTO>;
   processor?: { id: string; fullName: string } | null;
@@ -46,7 +52,24 @@ export type OrderDTO = Omit<components['schemas']['OrderDTO'], 'items' | 'custom
 export type CouponDTO = components['schemas']['CouponDTO'];
 export type ReviewDTO = components['schemas']['ReviewDTO'] & {
   userAvatar?: string | null;
+  staffReply?: string | null;
+  repliedByName?: string | null;
+  repliedAt?: string | null;
 };
+
+export interface ProductCommentDTO {
+  id: string;
+  productId: string;
+  parentId?: string | null;
+  userId: string;
+  userName: string;
+  userAvatar?: string | null;
+  userRole: string;
+  content: string;
+  status: string;
+  createdAt: string;
+  replies?: ProductCommentDTO[];
+}
 export type SupportTicketDTO = components['schemas']['SupportTicketDTO'] & {
   customer?: Partial<UserDTO>;
   assignedStaff?: { id: string; fullName: string } | null;

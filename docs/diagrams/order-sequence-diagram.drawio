@@ -1,0 +1,191 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="Electron" agent="Antigravity" version="24.7.17">
+  <diagram id="order-seq" name="Order Sequence Diagram">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1440" pageHeight="880" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="&lt;b&gt;Sequence Diagram — Luồng đặt hàng &amp;amp; trừ kho nguyên tử (prisma.$transaction trong order.service.ts)&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=16;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="14" width="1360" height="38" as="geometry" />
+        </mxCell>
+        <mxCell id="cust" value="&lt;b&gt;Khách hàng&lt;br/&gt;(React SPA)&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=11;fontColor=#0F172A;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="60" y="70" width="140" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="cust_bot" value="&lt;b&gt;Khách hàng&lt;br/&gt;(React SPA)&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#2563EB;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=10;fontColor=#0F172A;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="60" y="826" width="140" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_cust" value="" style="endArrow=none;dashed=1;dashPattern=6 5;strokeColor=#94A3B8;strokeWidth=1.2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="130" y="124" as="sourcePoint" />
+            <mxPoint x="130" y="826" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="api" value="&lt;b&gt;Order Routes&lt;br/&gt;&amp;amp; Middleware&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=11;fontColor=#0F172A;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="270" y="70" width="150" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="api_bot" value="&lt;b&gt;Order Routes&lt;br/&gt;&amp;amp; Middleware&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#059669;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=10;fontColor=#0F172A;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="270" y="826" width="150" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_api" value="" style="endArrow=none;dashed=1;dashPattern=6 5;strokeColor=#94A3B8;strokeWidth=1.2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="345" y="124" as="sourcePoint" />
+            <mxPoint x="345" y="826" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ctrl" value="&lt;b&gt;Order&lt;br/&gt;Controller&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#10B981;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=11;fontColor=#0F172A;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="495" y="70" width="140" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="ctrl_bot" value="&lt;b&gt;Order&lt;br/&gt;Controller&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#10B981;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=10;fontColor=#0F172A;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="495" y="826" width="140" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_ctrl" value="" style="endArrow=none;dashed=1;dashPattern=6 5;strokeColor=#94A3B8;strokeWidth=1.2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="565" y="124" as="sourcePoint" />
+            <mxPoint x="565" y="826" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="svc" value="&lt;b&gt;Order Service&lt;br/&gt;(order.service.ts)&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=11;fontColor=#0F172A;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="710" y="70" width="165" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="svc_bot" value="&lt;b&gt;Order Service&lt;br/&gt;(order.service.ts)&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=10;fontColor=#0F172A;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="710" y="826" width="165" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_svc" value="" style="endArrow=none;dashed=1;dashPattern=6 5;strokeColor=#94A3B8;strokeWidth=1.2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="792" y="124" as="sourcePoint" />
+            <mxPoint x="792" y="826" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="coupon" value="&lt;b&gt;Coupon&lt;br/&gt;Service&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=11;fontColor=#0F172A;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="955" y="70" width="140" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="coupon_bot" value="&lt;b&gt;Coupon&lt;br/&gt;Service&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=10;fontColor=#0F172A;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="955" y="826" width="140" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_coupon" value="" style="endArrow=none;dashed=1;dashPattern=6 5;strokeColor=#94A3B8;strokeWidth=1.2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1025" y="124" as="sourcePoint" />
+            <mxPoint x="1025" y="826" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="db" value="&lt;b&gt;PostgreSQL 16&lt;br/&gt;(Prisma $tx)&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#4F46E5;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=11;fontColor=#0F172A;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="1185" y="70" width="165" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="db_bot" value="&lt;b&gt;PostgreSQL 16&lt;br/&gt;(Prisma $tx)&lt;/b&gt;" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#4F46E5;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=10;fontColor=#0F172A;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="1185" y="826" width="165" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="ll_db" value="" style="endArrow=none;dashed=1;dashPattern=6 5;strokeColor=#94A3B8;strokeWidth=1.2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="1267" y="124" as="sourcePoint" />
+            <mxPoint x="1267" y="826" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="frag_tx" value="&lt;b&gt;transaction&lt;/b&gt; [prisma.$transaction(async (tx) =&amp;gt; ...)]" style="shape=rect;rounded=0;html=1;fillColor=#F8FAFC;fillOpacity=45;strokeColor=#4F46E5;strokeWidth=1.6;dashed=1;dashPattern=6 3;verticalAlign=top;align=left;fontFamily=Segoe UI;fontSize=11;fontColor=#312E81;spacingLeft=10;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="650" y="272" width="705" height="466" as="geometry" />
+        </mxCell>
+        <mxCell id="frag_alt" value="&lt;b&gt;alt&lt;/b&gt; [Còn đủ tồn kho &amp;amp; Coupon hợp lệ]" style="shape=rect;rounded=0;html=1;fillColor=none;strokeColor=#0F766E;strokeWidth=1.3;dashed=1;dashPattern=4 3;verticalAlign=top;align=left;fontFamily=Segoe UI;fontSize=10;fontColor=#0F766E;spacingLeft=10;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="668" y="488" width="670" height="236" as="geometry" />
+        </mxCell>
+        <mxCell id="alt_div" value="" style="endArrow=none;dashed=1;dashPattern=4 3;strokeColor=#0F766E;strokeWidth=1.2;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry">
+            <mxPoint x="668" y="654" as="sourcePoint" />
+            <mxPoint x="1338" y="654" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="alt_lbl2" value="&lt;i&gt;[else: Hết hàng / Sản phẩm ngưng bán / Mã giảm giá sai]&lt;/i&gt;" style="text;html=1;align=left;fontFamily=Segoe UI;fontSize=10;fontColor=#DC2626;" vertex="1" parent="1">
+          <mxGeometry x="678" y="658" width="410" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="m1" value="1. POST /api/v1/orders (shipping, paymentMethod, couponCode?)" style="endArrow=block;endFill=1;endSize=8;html=1;strokeColor=#1E293B;strokeWidth=1.35;fontFamily=Segoe UI;fontSize=10;fontColor=#1E293B;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="-11">
+            <mxPoint x="130" y="158" as="sourcePoint" />
+            <mxPoint x="345" y="158" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m2" value="2. JWT Auth + RBAC + Zod validate OK" style="endArrow=block;endFill=1;endSize=8;html=1;strokeColor=#059669;strokeWidth=1.35;fontFamily=Segoe UI;fontSize=10;fontColor=#059669;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="-11">
+            <mxPoint x="345" y="198" as="sourcePoint" />
+            <mxPoint x="565" y="198" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m3" value="3. createOrder(userId, input)" style="endArrow=block;endFill=1;endSize=8;html=1;strokeColor=#059669;strokeWidth=1.35;fontFamily=Segoe UI;fontSize=10;fontColor=#059669;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="-11">
+            <mxPoint x="565" y="238" as="sourcePoint" />
+            <mxPoint x="792" y="238" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m4" value="4. tx.cart.findUnique(include items, variant, product, images)" style="endArrow=block;endFill=1;endSize=8;html=1;strokeColor=#4F46E5;strokeWidth=1.35;fontFamily=Segoe UI;fontSize=10;fontColor=#4F46E5;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="-11">
+            <mxPoint x="792" y="322" as="sourcePoint" />
+            <mxPoint x="1267" y="322" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m5" value="5. cart + items + stockQuantity + price" style="dashed=1;dashPattern=5 4;endArrow=open;endSize=8;html=1;strokeColor=#4F46E5;strokeWidth=1.35;fontFamily=Segoe UI;fontSize=10;fontColor=#4F46E5;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="-11">
+            <mxPoint x="1267" y="358" as="sourcePoint" />
+            <mxPoint x="792" y="358" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m6" value="6. tx.coupon.findUnique(couponCode) [nếu có]" style="endArrow=block;endFill=1;endSize=8;html=1;strokeColor=#7C3AED;strokeWidth=1.35;fontFamily=Segoe UI;fontSize=10;fontColor=#7C3AED;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="-11">
+            <mxPoint x="792" y="398" as="sourcePoint" />
+            <mxPoint x="1267" y="398" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m7" value="7. computeCouponDiscount(coupon, subtotal)" style="endArrow=block;endFill=1;endSize=8;html=1;strokeColor=#7C3AED;strokeWidth=1.35;fontFamily=Segoe UI;fontSize=10;fontColor=#7C3AED;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="-11">
+            <mxPoint x="792" y="434" as="sourcePoint" />
+            <mxPoint x="1025" y="434" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m8" value="8. discountAmount" style="dashed=1;dashPattern=5 4;endArrow=open;endSize=8;html=1;strokeColor=#7C3AED;strokeWidth=1.35;fontFamily=Segoe UI;fontSize=10;fontColor=#7C3AED;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="-11">
+            <mxPoint x="1025" y="468" as="sourcePoint" />
+            <mxPoint x="792" y="468" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m9" value="9. tx.coupon.update(usedCount + 1) [nếu có]" style="endArrow=block;endFill=1;endSize=8;html=1;strokeColor=#0F766E;strokeWidth=1.35;fontFamily=Segoe UI;fontSize=10;fontColor=#0F766E;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="-11">
+            <mxPoint x="792" y="528" as="sourcePoint" />
+            <mxPoint x="1267" y="528" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m10" value="10. tx.order.create(snapshot items, payments, statusHistory: PENDING)" style="endArrow=block;endFill=1;endSize=8;html=1;strokeColor=#0F766E;strokeWidth=1.35;fontFamily=Segoe UI;fontSize=10;fontColor=#0F766E;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="-11">
+            <mxPoint x="792" y="560" as="sourcePoint" />
+            <mxPoint x="1267" y="560" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m11" value="11. loop items: productVariant.update(-qty) &amp;amp; inventoryTransaction.create(EXPORT)" style="endArrow=block;endFill=1;endSize=8;html=1;strokeColor=#0F766E;strokeWidth=1.35;fontFamily=Segoe UI;fontSize=10;fontColor=#0F766E;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="-11">
+            <mxPoint x="792" y="592" as="sourcePoint" />
+            <mxPoint x="1267" y="592" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m12" value="12. tx.cartItem.deleteMany(cartId) → COMMIT" style="endArrow=block;endFill=1;endSize=8;html=1;strokeColor=#0F766E;strokeWidth=1.35;fontFamily=Segoe UI;fontSize=10;fontColor=#0F766E;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="-11">
+            <mxPoint x="792" y="624" as="sourcePoint" />
+            <mxPoint x="1267" y="624" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m13" value="13. throw ApiError(400) → ROLLBACK toàn bộ transaction" style="dashed=1;dashPattern=5 4;endArrow=open;endSize=8;html=1;strokeColor=#DC2626;strokeWidth=1.35;fontFamily=Segoe UI;fontSize=10;fontColor=#DC2626;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="-11">
+            <mxPoint x="792" y="694" as="sourcePoint" />
+            <mxPoint x="1267" y="694" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m14" value="14. return order / throw ApiError" style="dashed=1;dashPattern=5 4;endArrow=open;endSize=8;html=1;strokeColor=#334155;strokeWidth=1.35;fontFamily=Segoe UI;fontSize=10;fontColor=#334155;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="-11">
+            <mxPoint x="792" y="760" as="sourcePoint" />
+            <mxPoint x="565" y="760" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m15" value="15. HTTP 201 Created (orderCode, totalAmount) / HTTP 400" style="dashed=1;dashPattern=5 4;endArrow=open;endSize=8;html=1;strokeColor=#2563EB;strokeWidth=1.35;fontFamily=Segoe UI;fontSize=10;fontColor=#2563EB;labelBackgroundColor=#FFFFFF;" edge="1" parent="1">
+          <mxGeometry relative="1" as="geometry" x="0.0" y="-11">
+            <mxPoint x="565" y="796" as="sourcePoint" />
+            <mxPoint x="130" y="796" as="targetPoint" />
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

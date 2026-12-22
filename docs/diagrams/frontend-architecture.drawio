@@ -1,0 +1,122 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="Electron" agent="Antigravity" version="24.7.17">
+  <diagram id="fe-arch" name="Frontend Architecture">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1320" pageHeight="700" math="0" shadow="0" background="#FFFFFF">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" value="&lt;b&gt;Kiến trúc Frontend — FurniHome Client (React 18 + Vite + TypeScript + Tailwind CSS)&lt;/b&gt;" style="text;html=1;align=center;verticalAlign=middle;fontFamily=Segoe UI;fontSize=17;fontColor=#0F172A;" vertex="1" parent="1">
+          <mxGeometry x="40" y="18" width="1240" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="g_route" value="1. Entry &amp;amp; Routing Layer" style="dashed=1;dashPattern=6 4;rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#EFF6FF;strokeColor=#60A5FA;strokeWidth=1.6;verticalAlign=top;align=left;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#1D4ED8;spacingLeft=12;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="82" width="280" height="560" as="geometry" />
+        </mxCell>
+        <mxCell id="main" value="&lt;b&gt;main.tsx &amp;amp; App.tsx&lt;/b&gt;&lt;br/&gt;BrowserRouter&lt;br/&gt;QueryClientProvider&lt;br/&gt;AuthProvider · CompareProvider" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#2563EB;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=11;fontColor=#0F172A;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="62" y="130" width="236" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="guards" value="&lt;b&gt;routes/RouteGuards.tsx&lt;/b&gt;&lt;br/&gt;ProtectedRoute (JWT check)&lt;br/&gt;RoleRoute (RBAC)&lt;br/&gt;PublicOnlyRoute" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#DBEAFE;strokeColor=#2563EB;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=11;fontColor=#0F172A;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="62" y="260" width="236" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="layouts" value="&lt;b&gt;components/layout/&lt;/b&gt;&lt;br/&gt;CustomerLayout&lt;br/&gt;StaffLayout (Sidebar)&lt;br/&gt;AdminLayout (Sidebar)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#60A5FA;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=11;fontColor=#0F172A;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="62" y="390" width="236" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="styles" value="&lt;b&gt;index.css &amp;amp; Tailwind&lt;/b&gt;&lt;br/&gt;Design Tokens · Responsive&lt;br/&gt;Lucide Icons" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#F8FAFC;strokeColor=#64748B;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=11;fontColor=#0F172A;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="62" y="520" width="236" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="g_ui" value="2. Pages &amp;amp; Components (client/src/)" style="dashed=1;dashPattern=6 4;rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#ECFDF5;strokeColor=#34D399;strokeWidth=1.6;verticalAlign=top;align=left;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#047857;spacingLeft=12;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="360" y="82" width="460" height="560" as="geometry" />
+        </mxCell>
+        <mxCell id="p_auth" value="&lt;b&gt;pages/auth/&lt;/b&gt;&lt;br/&gt;LoginPage · RegisterPage&lt;br/&gt;Forgot / Reset Password" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#10B981;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=11;fontColor=#0F172A;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="384" y="130" width="196" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="p_cust" value="&lt;b&gt;pages/customer/&lt;/b&gt;&lt;br/&gt;Home · Products (D×R×C)&lt;br/&gt;Detail (Room Fit) · Compare&lt;br/&gt;Cart · Checkout · Orders · Profile" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#10B981;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=11;fontColor=#0F172A;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="600" y="130" width="196" height="98" as="geometry" />
+        </mxCell>
+        <mxCell id="p_staff" value="&lt;b&gt;pages/staff/&lt;/b&gt;&lt;br/&gt;StaffDashboard&lt;br/&gt;OrderProcessing&lt;br/&gt;InventoryLookup · Tickets" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFBEB;strokeColor=#D97706;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=11;fontColor=#0F172A;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="384" y="248" width="196" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="p_admin" value="&lt;b&gt;pages/admin/&lt;/b&gt;&lt;br/&gt;AdminDashboard (Recharts)&lt;br/&gt;CRUD Products/Variants/Catalog&lt;br/&gt;Inventory · Coupons · Logs" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#F5F3FF;strokeColor=#7C3AED;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=11;fontColor=#0F172A;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="600" y="248" width="196" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="c_prod" value="&lt;b&gt;components/product/&lt;/b&gt;&lt;br/&gt;ProductCard · VariantSelector&lt;br/&gt;RoomFitChecker (60 cm)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#34D399;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=11;fontColor=#0F172A;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="384" y="376" width="196" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="c_chat" value="&lt;b&gt;components/chat/&lt;/b&gt;&lt;br/&gt;ChatWidget · History Drawer&lt;br/&gt;Markdown Message Renderer" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FEF3C7;strokeColor=#D97706;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=11;fontColor=#0F172A;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="600" y="376" width="196" height="88" as="geometry" />
+        </mxCell>
+        <mxCell id="c_common" value="&lt;b&gt;components/common/&lt;/b&gt;&lt;br/&gt;Modal · ConfirmDialog · Badge&lt;br/&gt;Pagination · EmptyState · Toast" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#34D399;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=11;fontColor=#0F172A;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="384" y="496" width="412" height="82" as="geometry" />
+        </mxCell>
+        <mxCell id="g_data" value="3. State, API &amp;amp; Contract Layer" style="dashed=1;dashPattern=6 4;rounded=1;arcSize=3;whiteSpace=wrap;html=1;fillColor=#F5F3FF;strokeColor=#A78BFA;strokeWidth=1.6;verticalAlign=top;align=left;fontFamily=Segoe UI;fontSize=13;fontStyle=1;fontColor=#6D28D9;spacingLeft=12;spacingTop=8;" vertex="1" parent="1">
+          <mxGeometry x="860" y="82" width="420" height="560" as="geometry" />
+        </mxCell>
+        <mxCell id="ctx" value="&lt;b&gt;contexts/&lt;/b&gt;&lt;br/&gt;AuthContext.tsx (user, login, logout, refresh)&lt;br/&gt;CompareContext.tsx (max 3 SP, localStorage)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#7C3AED;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=11;fontColor=#0F172A;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="884" y="130" width="372" height="92" as="geometry" />
+        </mxCell>
+        <mxCell id="feat" value="&lt;b&gt;features/api/&lt;/b&gt;&lt;br/&gt;Custom Hooks &amp;amp; API Functions theo module&lt;br/&gt;(useProducts, useOrders, useCart, useChat...)&lt;br/&gt;TanStack React Query (Cache / Refetch)" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#EDE9FE;strokeColor=#7C3AED;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=11;fontColor=#0F172A;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="884" y="254" width="372" height="102" as="geometry" />
+        </mxCell>
+        <mxCell id="lib_api" value="&lt;b&gt;lib/api/ &amp;amp; lib/utils.ts&lt;/b&gt;&lt;br/&gt;Axios Instance (withCredentials: true)&lt;br/&gt;Request Interceptor (Attach Bearer JWT)&lt;br/&gt;Response Interceptor (Auto 401 Refresh)&lt;br/&gt;Generated OpenAPI Types · Currency/Date Format" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4F46E5;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=11;fontColor=#0F172A;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="884" y="388" width="372" height="118" as="geometry" />
+        </mxCell>
+        <mxCell id="be_ep" value="&lt;b&gt;Backend REST API&lt;/b&gt;&lt;br/&gt;http://localhost:5000/api/v1/*" style="rounded=1;arcSize=8;whiteSpace=wrap;html=1;fillColor=#D1FAE5;strokeColor=#059669;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=11;fontColor=#0F172A;align=center;verticalAlign=middle;spacing=6;" vertex="1" parent="1">
+          <mxGeometry x="884" y="538" width="372" height="68" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" value="" style="endArrow=block;endFill=1;endSize=8;html=1;rounded=1;arcSize=10;strokeColor=#2563EB;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=10;fontColor=#2563EB;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="main" target="guards">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="" style="endArrow=block;endFill=1;endSize=8;html=1;rounded=1;arcSize=10;strokeColor=#2563EB;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=10;fontColor=#2563EB;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="guards" target="layouts">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="" style="endArrow=block;endFill=1;endSize=8;html=1;rounded=1;arcSize=10;strokeColor=#059669;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=10;fontColor=#059669;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="layouts" target="p_cust">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="336" y="439" />
+              <mxPoint x="336" y="114" />
+              <mxPoint x="698" y="114" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e4" value="" style="endArrow=block;endFill=1;endSize=8;html=1;rounded=1;arcSize=10;strokeColor=#059669;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=10;fontColor=#059669;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p_cust" target="c_prod">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="590" y="228" />
+              <mxPoint x="590" y="360" />
+              <mxPoint x="482" y="360" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="" style="endArrow=block;endFill=1;endSize=8;html=1;rounded=1;arcSize=10;strokeColor=#D97706;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=10;fontColor=#D97706;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="p_cust" target="c_chat">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="808" y="179" />
+              <mxPoint x="808" y="420" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e6" value="" style="endArrow=block;endFill=1;endSize=8;html=1;rounded=1;arcSize=10;strokeColor=#7C3AED;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=10;fontColor=#7C3AED;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="g_ui" target="ctx">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="840" y="200" />
+              <mxPoint x="840" y="176" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e7" value="" style="endArrow=block;endFill=1;endSize=8;html=1;rounded=1;arcSize=10;strokeColor=#7C3AED;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=10;fontColor=#7C3AED;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="g_ui" target="feat">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="840" y="310" />
+              <mxPoint x="840" y="305" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e8" value="" style="endArrow=block;endFill=1;endSize=8;html=1;rounded=1;arcSize=10;strokeColor=#4F46E5;strokeWidth=1.4;fontFamily=Segoe UI;fontSize=10;fontColor=#4F46E5;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="feat" target="lib_api">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" value="Axios JSON / Cookie" style="endArrow=block;endFill=1;endSize=8;html=1;rounded=1;arcSize=10;strokeColor=#059669;strokeWidth=1.8;fontFamily=Segoe UI;fontSize=10;fontColor=#059669;labelBackgroundColor=#FFFFFF;" edge="1" parent="1" source="lib_api" target="be_ep">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
