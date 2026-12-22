@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import {
   Heart,
   LogOut,
@@ -20,7 +21,7 @@ import { cn, formatVND, resolveImageUrl } from '@/lib/utils';
 
 export const CustomerLayout: React.FC = () => {
   const { user, isAuthenticated, logout } = useAuth();
-  const { items: compareItems, removeCompare, clearCompare } = useCompare();
+  const { items: compareItems, activeGroupLabel, removeCompare, clearCompare } = useCompare();
   const navigate = useNavigate();
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -229,9 +230,16 @@ export const CustomerLayout: React.FC = () => {
         <div className="fixed bottom-4 left-1/2 z-40 w-[94%] max-w-4xl -translate-x-1/2 rounded-2xl border border-wood/30 bg-white/95 p-3 shadow-xl backdrop-blur">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 overflow-x-auto">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-olive">
-                <Scale className="h-4 w-4" /> So sánh ({compareItems.length}/3)
-              </span>
+              <div className="flex flex-col shrink-0">
+                <span className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-olive">
+                  <Scale className="h-4 w-4" /> So sánh ({compareItems.length}/3)
+                </span>
+                {activeGroupLabel && (
+                  <span className="text-[11px] font-medium text-brown">
+                    Nhóm: {activeGroupLabel}
+                  </span>
+                )}
+              </div>
               {compareItems.map((item) => (
                 <div
                   key={item.id}
@@ -262,12 +270,24 @@ export const CustomerLayout: React.FC = () => {
               >
                 Xóa tất cả
               </button>
-              <Link
-                to="/compare"
-                className="rounded-full bg-olive px-4 py-2 text-xs font-medium text-white hover:bg-olive/90"
-              >
-                So sánh ngay
-              </Link>
+              {compareItems.length < 2 ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    toast.info('Vui lòng chọn từ 2 đến 3 sản phẩm cùng loại để so sánh')
+                  }
+                  className="rounded-full border border-beige bg-ivory px-4 py-2 text-xs font-medium text-brown hover:bg-beige/60 transition"
+                >
+                  Chọn thêm {2 - compareItems.length} sản phẩm
+                </button>
+              ) : (
+                <Link
+                  to="/compare"
+                  className="rounded-full bg-olive px-4 py-2 text-xs font-medium text-white hover:bg-olive/90 transition"
+                >
+                  So sánh ngay
+                </Link>
+              )}
             </div>
           </div>
         </div>

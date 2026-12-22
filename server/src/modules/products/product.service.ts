@@ -12,6 +12,59 @@ export function clearProductDetailCache() {
   detailCache.clear();
 }
 
+function resolveCompareGroup(input: {
+  name: string;
+  categoryId?: bigint | string | null;
+  categoryName?: string | null;
+  categorySlug?: string | null;
+}): { key: string; label: string } {
+  const n = input.name.trim().toLowerCase();
+
+  // 1. Ưu tiên danh từ chính ở đầu tên sản phẩm (VD: "Bàn góc Sofa" -> Bàn, "Giường ngủ đầu giường bọc nỉ" -> Giường, "Bàn kèm tủ phụ" -> Bàn)
+  if (/^(?:bộ\s+)?sofa(?:\s|$)/.test(n)) return { key: 'sofa', label: 'Sofa' };
+  if (/^(?:bộ\s+)?đèn(?:\s|$)/.test(n)) return { key: 'den', label: 'Đèn chiếu sáng' };
+  if (/^(?:bộ\s+)?thảm(?:\s|$)/.test(n)) return { key: 'tham', label: 'Thảm trải sàn' };
+  if (/^(?:bộ\s+)?gương(?:\s|$)/.test(n)) return { key: 'guong', label: 'Gương' };
+  if (/^(?:bộ\s+)?(?:tab|tủ|đảo bếp)(?:\s|$)/.test(n)) return { key: 'tu', label: 'Tủ & Lưu trữ' };
+  if (/^(?:bộ\s+)?giường(?:\s|$)/.test(n)) return { key: 'giuong', label: 'Giường ngủ' };
+  if (/^(?:bộ\s+)?bàn(?:\s|$)/.test(n)) return { key: 'ban', label: 'Bàn' };
+  if (/^(?:bộ\s+)?(?:ghế|đôn)(?:\s|$)/.test(n)) return { key: 'ghe', label: 'Ghế' };
+  if (/^(?:bộ\s+)?(?:kệ|giá sách)(?:\s|$)/.test(n)) return { key: 'ke', label: 'Kệ' };
+  if (/^(?:bộ\s+)?(?:tranh|bình|lọ|chậu|đồng hồ|gối|khay|giỏ)(?:\s|$)/.test(n)) {
+    return { key: 'decor', label: 'Đồ trang trí' };
+  }
+
+  // 2. Fallback theo từ khóa trong tên
+  if (n.includes('đèn')) return { key: 'den', label: 'Đèn chiếu sáng' };
+  if (n.includes('thảm')) return { key: 'tham', label: 'Thảm trải sàn' };
+  if (n.includes('gương')) return { key: 'guong', label: 'Gương' };
+  if (n.includes('tab') || n.includes('đầu giường') || n.includes('tủ') || n.includes('đảo bếp')) {
+    return { key: 'tu', label: 'Tủ & Lưu trữ' };
+  }
+  if (n.includes('sofa')) return { key: 'sofa', label: 'Sofa' };
+  if (n.includes('giường')) return { key: 'giuong', label: 'Giường ngủ' };
+  if (n.includes('bàn')) return { key: 'ban', label: 'Bàn' };
+  if (n.includes('ghế') || n.includes('đôn')) return { key: 'ghe', label: 'Ghế' };
+  if (n.includes('kệ')) return { key: 'ke', label: 'Kệ' };
+  if (
+    n.includes('tranh') ||
+    n.includes('bình') ||
+    n.includes('lọ') ||
+    n.includes('chậu') ||
+    n.includes('đồng hồ') ||
+    n.includes('gối') ||
+    n.includes('khay') ||
+    n.includes('giỏ')
+  ) {
+    return { key: 'decor', label: 'Đồ trang trí' };
+  }
+
+  return {
+    key: input.categoryId?.toString() || input.categorySlug || 'other',
+    label: input.categoryName || 'Nội thất',
+  };
+}
+
 function enrichProduct<
   T extends {
     variants: Array<{ price: Prisma.Decimal; originalPrice: Prisma.Decimal | null; stockQuantity: number; isActive: boolean }>;
@@ -322,14 +375,17 @@ export const productService = {
   },
 
   async compareProducts(idsParam: string) {
-    const ids = idsParam
-      .split(',')
-      .map((s) => s.trim())
-      .filter((s) => /^\d+$/.test(s))
-      .slice(0, 3);
+    const ids = Array.from(
+      new Set(
+        idsParam
+          .split(',')
+          .map((s) => s.trim())
+          .filter((s) => /^\d+$/.test(s))
+      )
+    ).slice(0, 3);
 
-    if (ids.length === 0) {
-      throw ApiError.badRequest('Vui lòng chọn ít nhất 1 sản phẩm để so sánh');
+    if (ids.length < 2) {
+      throw ApiError.badRequest('Vui lòng chọn từ 2 đến 3 sản phẩm cùng loại để so sánh');
     }
 
     const products = await prisma.product.findMany({
@@ -344,7 +400,27 @@ export const productService = {
       },
     });
 
-    return products.map((p) => enrichProduct(p));
+    if (products.length < 2) {
+      throw ApiError.badRequest('Vui lòng chọn từ 2 đến 3 sản phẩm cùng loại để so sánh');
+    }
+
+    const groups = products.map((p) =>
+      resolveCompareGroup({
+        name: p.name,
+        categoryId: p.category?.id,
+        categoryName: p.category?.name,
+        categorySlug: p.category?.slug,
+      })
+    );
+    const uniqueGroupKeys = new Set(groups.map((g) => g.key));
+    if (uniqueGroupKeys.size > 1) {
+      throw ApiError.badRequest('Chỉ có thể so sánh các sản phẩm thuộc cùng một loại/danh mục');
+    }
+
+    const byId = new Map(products.map((p) => [p.id.toString(), enrichProduct(p)]));
+    return ids
+      .map((id) => byId.get(id))
+      .filter((p): p is NonNullable<typeof p> => Boolean(p));
   },
 
   async getVariants(productId: string) {

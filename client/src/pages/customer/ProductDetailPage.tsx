@@ -393,6 +393,9 @@ export const ProductDetailPage: React.FC = () => {
                   slug: product.slug,
                   imageUrl: images[0]?.imageUrl,
                   minPrice: Number(activeVariant?.price ?? product.minPrice ?? 0),
+                  categoryId: product.category?.id ?? null,
+                  categoryName: product.category?.name ?? null,
+                  categorySlug: product.category?.slug ?? null,
                 })
               }
             >
